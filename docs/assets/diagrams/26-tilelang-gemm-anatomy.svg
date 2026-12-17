@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="TileLang GEMM anatomy">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#0b6e84"/></marker>
+<marker id="arw" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/></marker>
+</defs>
+<style>
+text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.t { font-size: 18px; font-weight: 600; fill: #081a24; }
+.s { font-size: 12.5px; fill: #4a5f6c; }
+.h { font-size: 13.5px; font-weight: 600; fill: #081a24; }
+.sm { font-size: 11.5px; fill: #4a5f6c; }
+.m { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #081a24; }
+.ml { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #dce8ed; }
+.n { font-size: 11px; fill: #7e97a4; }
+</style>
+<rect width="760" height="400" fill="#ffffff"/>
+<text class="t" x="30" y="36">一个 TileLang GEMM 的结构</text>
+<text class="s" x="30" y="58">T.Kernel → alloc → Pipelined(copy + gemm) → copy out</text>
+<rect x="30" y="76" width="700" height="40" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="380.0" y="101.0" text-anchor="middle" fill="#081a24">with T.Kernel(ceildiv(N,BN), ceildiv(M,BM), threads=128) as (bx, by)</text>
+<rect x="30" y="140" width="150" height="54" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="105.0" y="165.0" text-anchor="middle" fill="#081a24">Global A, B</text>
+<text class="sm" x="105.0" y="182.0" text-anchor="middle" fill="#4a5f6c">tensor</text>
+<rect x="210" y="140" width="120" height="54" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="270.0" y="165.0" text-anchor="middle" fill="#081a24">T.copy</text>
+<text class="sm" x="270.0" y="182.0" text-anchor="middle" fill="#4a5f6c">GM → Shared</text>
+<rect x="360" y="140" width="150" height="54" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="435.0" y="165.0" text-anchor="middle" fill="#081a24">Shared A_s / B_s</text>
+<text class="sm" x="435.0" y="182.0" text-anchor="middle" fill="#4a5f6c">alloc_shared</text>
+<rect x="540" y="140" width="150" height="54" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="615.0" y="165.0" text-anchor="middle" fill="#081a24">T.gemm</text>
+<text class="sm" x="615.0" y="182.0" text-anchor="middle" fill="#4a5f6c">Shared × Shared → C_f</text>
+<path d="M180 167 H205" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M330 167 H355" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M510 167 H535" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="540" y="250" width="150" height="54" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="615.0" y="275.0" text-anchor="middle" fill="#081a24">Fragment C_f</text>
+<text class="sm" x="615.0" y="292.0" text-anchor="middle" fill="#4a5f6c">alloc_fragment</text>
+<rect x="360" y="250" width="150" height="54" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="435.0" y="275.0" text-anchor="middle" fill="#081a24">T.copy</text>
+<text class="sm" x="435.0" y="292.0" text-anchor="middle" fill="#4a5f6c">Fragment → Global</text>
+<rect x="190" y="250" width="140" height="54" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="260.0" y="275.0" text-anchor="middle" fill="#081a24">Global C</text>
+<text class="sm" x="260.0" y="292.0" text-anchor="middle" fill="#4a5f6c">结果写回</text>
+<path d="M615 194 V250" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M540 277 H510" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M360 277 H330" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="195" y="128" width="505" height="74" rx="2" fill="none" stroke="#b45309" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text class="sm" x="205" y="121" fill="#b45309">for k in T.Pipelined(..., num_stages=3)：自动编排搬运与计算</text>
+<text class="n" x="30" y="380">T.clear(C_f) 清零；循环结束后把 fragment 写回 C。</text>
+</svg>

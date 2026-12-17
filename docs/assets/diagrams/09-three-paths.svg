@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="一个算子的三条路：算子库、手写底层、编译器">
+  <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+    .t { font-size: 18px; font-weight: 600; fill: #0f172a; }
+    .s { font-size: 12.5px; fill: #64748b; }
+    .h { font-size: 16px; font-weight: 600; fill: #0f172a; }
+    .sub { font-size: 11.5px; fill: #64748b; }
+    .b { font-size: 13px; fill: #334155; }
+    .n { font-size: 11.5px; fill: #94a3b8; }
+  </style>
+  <rect width="760" height="360" fill="#ffffff"/>
+
+  <text class="t" x="30" y="36">一个算子的三条路</text>
+  <text class="s" x="30" y="58">新算子要跑起来，先选一条翻译路径</text>
+
+  <!-- 算子库 -->
+  <rect x="30" y="86" width="210" height="160" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <path d="M30 96a10 10 0 0 1 10-10h190a10 10 0 0 1 10 10v34H30z" fill="#f0fdf4"/>
+  <text class="h" x="46" y="112">算子库</text>
+  <text class="sub" x="46" y="130">预制、人工调优好</text>
+  <text class="b" x="46" y="158">• 性能最好</text>
+  <text class="b" x="46" y="184">• 稳定，已验证</text>
+  <text class="b" x="46" y="210">• 只覆盖常见算子</text>
+
+  <!-- 手写底层 -->
+  <rect x="275" y="86" width="210" height="160" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <path d="M275 96a10 10 0 0 1 10-10h190a10 10 0 0 1 10 10v34H275z" fill="#fff7ed"/>
+  <text class="h" x="291" y="112">手写底层</text>
+  <text class="sub" x="291" y="130">Ascend C / CUDA</text>
+  <text class="b" x="291" y="158">• 直接写硬件指令</text>
+  <text class="b" x="291" y="184">• 可抠到极致</text>
+  <text class="b" x="291" y="210">• 慢、难、门槛高</text>
+
+  <!-- 编译器 -->
+  <rect x="520" y="86" width="210" height="160" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <path d="M520 96a10 10 0 0 1 10-10h190a10 10 0 0 1 10 10v34H520z" fill="#eff6ff"/>
+  <text class="h" x="536" y="112">编译器</text>
+  <text class="sub" x="536" y="130">Triton / TileLang</text>
+  <text class="b" x="536" y="158">• 写 tile 级代码</text>
+  <text class="b" x="536" y="184">• 任意新算子</text>
+  <text class="b" x="536" y="210">• 性能看编译器</text>
+
+  <!-- 选择 -->
+  <rect x="30" y="270" width="700" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="b" x="46" y="297">选择：库里有且够快 → 算子库；没有或要融合 → 编译器。</text>
+
+  <text class="n" x="30" y="342">真实模型两条路混用：GEMM、卷积走库，新 Attention、MoE、量化走编译。</text>
+</svg>

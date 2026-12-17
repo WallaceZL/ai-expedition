@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-label="TTAdapter bufferize">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#0b6e84"/></marker>
+<marker id="arw" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/></marker>
+</defs>
+<style>
+text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.t { font-size: 18px; font-weight: 600; fill: #081a24; }
+.s { font-size: 12.5px; fill: #4a5f6c; }
+.h { font-size: 13.5px; font-weight: 600; fill: #081a24; }
+.sm { font-size: 11.5px; fill: #4a5f6c; }
+.m { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #081a24; }
+.ml { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11.5px; fill: #dce8ed; }
+.n { font-size: 11px; fill: #7e97a4; }
+</style>
+<rect width="760" height="340" fill="#ffffff"/>
+<text class="t" x="30" y="36">TTAdapter 的 bufferize：GM → UB → 计算 → 写回</text>
+<text class="s" x="30" y="58">指针张量变成 memref，片上缓冲区显式出现</text>
+<rect x="30" y="86" width="130" height="56" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="95.0" y="110" text-anchor="middle" fill="#081a24">Global Memory</text>
+<text class="sm" x="95.0" y="128" text-anchor="middle">tensor</text>
+<rect x="200" y="86" width="140" height="56" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="270.0" y="110" text-anchor="middle" fill="#081a24">memref.copy</text>
+<text class="sm" x="270.0" y="128" text-anchor="middle">GM → UB</text>
+<rect x="380" y="86" width="150" height="56" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="455.0" y="110" text-anchor="middle" fill="#081a24">UB / memref.alloc</text>
+<text class="sm" x="455.0" y="128" text-anchor="middle">memref&lt;4x16xbf16&gt;</text>
+<rect x="570" y="86" width="160" height="56" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="650.0" y="110" text-anchor="middle" fill="#081a24">to_tensor</text>
+<text class="sm" x="650.0" y="128" text-anchor="middle">转回 tensor 计算</text>
+<path d="M160 114 H195" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M340 114 H375" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M530 114 H565" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="570" y="210" width="160" height="56" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="650.0" y="234" text-anchor="middle" fill="#081a24">linalg / arith</text>
+<text class="sm" x="650.0" y="252" text-anchor="middle">计算发生在 tensor 上</text>
+<rect x="340" y="210" width="190" height="56" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="435.0" y="234" text-anchor="middle" fill="#081a24">memref.copy</text>
+<text class="sm" x="435.0" y="252" text-anchor="middle">写回 UB → GM</text>
+<rect x="30" y="210" width="130" height="56" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="95.0" y="234" text-anchor="middle" fill="#081a24">Global Memory</text>
+<text class="sm" x="95.0" y="252" text-anchor="middle">结果写回</text>
+<path d="M650 142 V205" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M570 238 H535" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M340 238 H165" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<text class="n" x="30" y="310">读这一层重点看：分配多大 UB、拷贝几次、切片顺序和对齐。</text>
+</svg>

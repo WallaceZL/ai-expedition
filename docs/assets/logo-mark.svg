@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img">
+<title>Wallace — Node W</title>
+<g transform="translate(128 128) scale(1.2) translate(-128 -128)">
+  <g fill="#0b6e84">
+    <polygon points="48.47,74.69 88.47,186.69 103.53,181.31 63.53,69.31"/>
+    <polygon points="103.37,187.10 135.37,111.10 120.63,104.90 88.63,180.90"/>
+    <polygon points="120.63,111.10 152.63,187.10 167.37,180.90 135.37,104.90"/>
+    <polygon points="167.53,186.69 207.53,74.69 192.47,69.31 152.47,181.31"/>
+  </g>
+  <rect x="41" y="57" width="30" height="30" fill="#0b6e84"/>
+  <rect x="81" y="169" width="30" height="30" fill="#0b6e84"/>
+  <rect x="111" y="91" width="34" height="34" fill="#0b6e84"/>
+  <rect x="145" y="169" width="30" height="30" fill="#0b6e84"/>
+  <rect x="180" y="52" width="40" height="40" fill="#b45309"/>
+</g>
+</svg>

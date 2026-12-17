@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-label="Triton 编译旅程：前半段共享 TTIR，后半段分叉到 NVIDIA 和 Ascend">
+  <defs>
+    <marker id="a12b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="a12g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#16a34a"/>
+    </marker>
+    <marker id="a12o" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ea580c"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+    .t { font-size: 18px; font-weight: 600; fill: #0f172a; }
+    .s { font-size: 12.5px; fill: #64748b; }
+    .h { font-size: 15px; font-weight: 600; fill: #0f172a; }
+    .sub { font-size: 11.5px; fill: #64748b; }
+    .b { font-size: 13px; fill: #334155; }
+    .n { font-size: 11.5px; fill: #94a3b8; }
+  </style>
+  <rect width="760" height="470" fill="#ffffff"/>
+
+  <text class="t" x="30" y="36">前半段共享，后半段分叉</text>
+  <text class="s" x="30" y="58">AST → TTIR 与硬件无关；TTIR 之后按目标硬件走</text>
+
+  <!-- 前端 -->
+  <rect x="290" y="84" width="180" height="56" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text class="h" x="380" y="108" text-anchor="middle">Python kernel</text>
+  <text class="sub" x="380" y="126" text-anchor="middle">@triton.jit</text>
+
+  <path d="M380 140 V168" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a12b)"/>
+  <text class="sub" x="392" y="160">AST → TTIR</text>
+
+  <!-- TTIR -->
+  <rect x="290" y="172" width="180" height="56" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.8"/>
+  <rect x="296" y="178" width="168" height="44" rx="5" fill="none" stroke="#99f6e4" stroke-width="1"/>
+  <text class="h" x="380" y="196" text-anchor="middle">TTIR</text>
+  <text class="sub" x="380" y="214" text-anchor="middle">Triton 方言</text>
+
+  <!-- 分支连线 -->
+  <path d="M380 228 V248 H200 V270" fill="none" stroke="#16a34a" stroke-width="1.5" marker-end="url(#a12g)"/>
+  <path d="M380 228 V248 H560 V270" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#a12o)"/>
+
+  <!-- NVIDIA -->
+  <rect x="50" y="274" width="300" height="64" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text class="h" x="200" y="298" text-anchor="middle">NVIDIA 路线</text>
+  <text class="sub" x="200" y="318" text-anchor="middle">TTGIR：layout / warp / shared memory</text>
+  <rect x="50" y="372" width="300" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text class="b" x="200" y="399" text-anchor="middle">LLVM IR → PTX → cubin</text>
+  <path d="M200 338 V372" fill="none" stroke="#16a34a" stroke-width="1.5" marker-end="url(#a12g)"/>
+
+  <!-- Ascend -->
+  <rect x="410" y="274" width="300" height="64" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+  <text class="h" x="560" y="298" text-anchor="middle">Ascend 路线</text>
+  <text class="sub" x="560" y="318" text-anchor="middle">TTAdapter：bufferize / memref / UB</text>
+  <rect x="410" y="372" width="300" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text class="b" x="560" y="399" text-anchor="middle">BishengIR → npubin</text>
+  <path d="M560 338 V372" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#a12o)"/>
+
+  <text class="n" x="30" y="446">同一份 Triton 源码，两个后端只共享前半程；triton-ascend 从 TTIR 接住。</text>
+</svg>

@@ -1,0 +1,1958 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="关于我对 AI 的探索记录">
+      
+      
+        <meta name="author" content="Wallace">
+      
+      
+        <link rel="canonical" href="https://wallacezl.github.io/ai-expedition/distributed-parallelism/">
+      
+      
+        <link rel="prev" href="../archive/">
+      
+      
+        <link rel="next" href="../operator-compilation-triton-ascend/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>分布式并行入门 - AI Expedition</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <meta name="theme-color" content="#061821">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/plex-sans-400.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/plex-sans-600.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/plex-mono-400.woff2">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="AI Expedition" class="md-header__button md-logo" aria-label="AI Expedition" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AI Expedition
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              分布式并行入门
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到深色"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到浅色"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../archive/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  全部文章
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分布式与并行
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../operator-compilation-triton-ascend/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  系统与编译
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../about/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  关于
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="AI Expedition" class="md-nav__button md-logo" aria-label="AI Expedition" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    AI Expedition
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../archive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    全部文章
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分布式与并行
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    分布式与并行
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分布式并行入门
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分布式并行入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. 先把地图画出来
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 五种并行方式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 集合通信：谁发给谁
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 通信代价：起步价 + 运费
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 通算重叠
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ep-moe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. EP 与 MoE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 速查表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 自测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 术语表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 下一步
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统与编译
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    系统与编译
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operator-compilation-triton-ascend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算子编译入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simd-simt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIMD 与 SIMT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../triton-ir/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    读懂 Triton IR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tilelang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TileLang
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../triton-distributed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triton-distributed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. 先把地图画出来
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 五种并行方式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 集合通信：谁发给谁
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 通信代价：起步价 + 运费
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 通算重叠
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ep-moe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. EP 与 MoE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 速查表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 自测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 术语表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 下一步
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="_1">分布式并行入门：从一张卡到多卡通信<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>读者</strong>：会写单卡 Triton / PyTorch，没接触过多卡通信。</p>
+<p><strong>读完你能</strong>：说清 DP/TP/EP/SP/PP 各切什么、集合通信到底传什么、通信代价怎么估、什么时候该做通算重叠，并看懂一个融合 kernel 里的通信设计。</p>
+<p><strong>前置</strong>：矩阵乘法、tile/block 的基本概念。不需要网络知识。</p>
+</blockquote>
+<hr />
+<h2 id="0">0. 先把地图画出来<a class="headerlink" href="#0" title="Permanent link">&para;</a></h2>
+<h3 id="01">0.1 单卡为什么不够<a class="headerlink" href="#01" title="Permanent link">&para;</a></h3>
+<p>大模型跑不起来，通常撞上三堵墙：</p>
+<table>
+<thead>
+<tr>
+<th>墙</th>
+<th>现象</th>
+<th>本质</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>显存墙</strong></td>
+<td>模型加载就 OOM</td>
+<td>参数 + 优化器状态 + 激活值放不进一张卡</td>
+</tr>
+<tr>
+<td><strong>算力墙</strong></td>
+<td>显存放得下，但训练/推理太慢</td>
+<td>一张卡的峰值算力撑不住目标吞吐</td>
+</tr>
+<tr>
+<td><strong>时延墙</strong></td>
+<td>算得动，但请求等太久</td>
+<td>单卡串行处理，尾延迟下不来</td>
+</tr>
+</tbody>
+</table>
+<p>对应的思路是：<strong>切开省显存、并行提算力、重叠藏时延</strong>。分布式并行主要解决前两个，第三个靠调度和通算重叠。</p>
+<h3 id="02">0.2 切开之后，多出三件事<a class="headerlink" href="#02" title="Permanent link">&para;</a></h3>
+<p>一张卡的时候，数据在本地，算完就完了。切成 N 份之后，每一份都要回答：</p>
+<ol>
+<li><strong>怎么切</strong>：按 batch、按矩阵的列、按专家、按序列，还是按层？</li>
+<li><strong>怎么合</strong>：每张卡只算了一部分，最后谁把结果拼起来？求和、拼接，还是各拿一片？</li>
+<li><strong>怎么等</strong>：A 卡算完了，B 卡还没算完，A 要不要等？等多久？</li>
+</ol>
+<p>第 1 件决定「并行方式」，第 2 件决定「集合通信原语」，第 3 件决定「性能上限」。</p>
+<h3 id="03">0.3 五种并行方式<a class="headerlink" href="#03" title="Permanent link">&para;</a></h3>
+<p><img alt="五种并行方式的切分位置" height="560" loading="lazy" src="../assets/diagrams/01-taxonomy.svg" width="960" /></p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>切什么</th>
+<th>一句话记忆</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DP</strong> 数据并行</td>
+<td>batch</td>
+<td>每张卡一份完整模型，各算各的 batch，最后梯度求平均</td>
+</tr>
+<tr>
+<td><strong>TP</strong> 张量并行</td>
+<td>单层里的权重矩阵</td>
+<td>一个矩阵按列/按行切开，一张卡算一块</td>
+</tr>
+<tr>
+<td><strong>EP</strong> 专家并行</td>
+<td>MoE 的专家</td>
+<td>不同专家放不同卡，token 被路由过去</td>
+</tr>
+<tr>
+<td><strong>SP</strong> 序列并行</td>
+<td>序列长度</td>
+<td>一句话切成几段，注意力的 Q/K/V 跟着切</td>
+</tr>
+<tr>
+<td><strong>PP</strong> 流水线并行</td>
+<td>网络层</td>
+<td>前几层在卡 0，后几层在卡 1，像流水线一样传激活</td>
+</tr>
+</tbody>
+</table>
+<p>它们不是互斥的。真实 MoE 模型通常「TP + EP + PP + DP」混着用。</p>
+<h3 id="04">0.4 先认五个词<a class="headerlink" href="#04" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>词</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>rank</strong></td>
+<td>一个参与通信的进程/设备编号，从 0 开始</td>
+</tr>
+<tr>
+<td><strong>world size</strong></td>
+<td>参与通信的 rank 总数</td>
+</tr>
+<tr>
+<td><strong>collective</strong></td>
+<td>一组 rank 一起完成的通信操作</td>
+</tr>
+<tr>
+<td><strong>S</strong></td>
+<td>一次通信的最终张量大小；AllReduce 里每张卡都持有 S，AllGather 里每张卡初始只持有 S/N</td>
+</tr>
+<tr>
+<td><strong>α / β</strong></td>
+<td>一次通信的固定延迟 / 带宽</td>
+</tr>
+</tbody>
+</table>
+<p>后面所有公式，基本都围绕 <code>S</code>、<code>α</code>、<code>β</code> 展开。</p>
+<hr />
+<h2 id="1">1. 五种并行方式<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11-dp">1.1 DP：最简单，但一次同步很贵<a class="headerlink" href="#11-dp" title="Permanent link">&para;</a></h3>
+<p>每张卡复制一份完整模型，拿不同的 batch 前向、反向，最后把梯度求平均。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>卡 0: batch 0 → 梯度 g0
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>卡 1: batch 1 → 梯度 g1
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>...
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>AllReduce(g0, g1, ..., gN-1) → 每张卡拿到平均梯度
+</code></pre></div>
+<ul>
+<li>通信量：和<strong>整个模型的参数量</strong>成正比，与 batch 大小无关。</li>
+<li>特点：实现简单，但模型越大，梯度同步越贵。</li>
+<li>什么时候用：模型单卡放得下，只是算得慢。</li>
+</ul>
+<h3 id="12-tp">1.2 TP：把一层矩阵切开<a class="headerlink" href="#12-tp" title="Permanent link">&para;</a></h3>
+<p>先看一个线性层：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Y = X @ W
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>X: M×K      W: K×N      Y: M×N
+</code></pre></div>
+<p>TP 的核心问题是：<strong>W 怎么切，切完怎么把结果拼回来。</strong></p>
+<h4 id="n">列并行：按 N 切<a class="headerlink" href="#n" title="Permanent link">&para;</a></h4>
+<p><img alt="TP 列并行与行并行" height="560" loading="lazy" src="../assets/diagrams/02-tp-column-row.svg" width="960" /></p>
+<p>把 W 按列切成 P 份：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>W = [W0 | W1 | ... | W(P-1)]     每份 K×(N/P)
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>卡 i 算：Y_i = X @ W_i          每份 M×(N/P)
+</code></pre></div>
+<p>每张卡拿到的是一段<strong>输出列</strong>。要得到完整的 <code>Y</code>，需要把各卡的 <code>Y_i</code> 按列拼起来：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>AllGather(Y_0, Y_1, ..., Y_{P-1}) → Y (M×N)
+</code></pre></div>
+<ul>
+<li>通信原语：<strong>AllGather</strong>。</li>
+<li>每卡向每个 peer 发送 <code>M×N/P</code>，合计 <code>(P−1)/P × M×N</code>；接收同样多。</li>
+<li>直觉：X 是重复的，W 是切开的，所以切的是「输出维度」。</li>
+</ul>
+<h4 id="k">行并行：按 K 切<a class="headerlink" href="#k" title="Permanent link">&para;</a></h4>
+<p>把 W 按行切成 P 份，同时把 X 也按列切成 P 份：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>X = [X0 | X1 | ... | X(P-1)]     每份 M×(K/P)
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>W = [W0; W1; ...; W(P-1)]        每份 (K/P)×N
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>卡 i 算：Z_i = X_i @ W_i          每份 M×N，是部分和
+</code></pre></div>
+<p>每张卡算的是<strong>部分和</strong>，要得到完整的 <code>Y</code>，需要把各卡的 <code>Z_i</code> 加起来：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>AllReduce(Z_0, Z_1, ..., Z_{P-1}) → Y (M×N)
+</code></pre></div>
+<ul>
+<li>通信原语：<strong>AllReduce</strong>（有时用 ReduceScatter，把结果直接切成下一层的输入）。</li>
+<li>每卡手里是 <code>M×N</code> 的部分和；ring 下每卡总发送量约 <code>2(P−1)/P × M×N</code>。</li>
+<li>直觉：X 和 W 都切了，切的是「输入维度」，所以结果要相加。</li>
+</ul>
+<h4 id="mlp">为什么 MLP 总是「列并行 + 行并行」成对出现<a class="headerlink" href="#mlp" title="Permanent link">&para;</a></h4>
+<p>MLP 是 <code>Y = GeLU(X @ W1) @ W2</code>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>X @ W1   → 列并行，输出按列切开，卡 i 拿 Y_i
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>GeLU     → 本地算，不需要通信
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Y_i @ W2 → 行并行，W2 按行切开，卡 i 算部分和
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>最后     → 一次 AllReduce，得到完整输出
+</code></pre></div>
+<p>这样整个 MLP 只在最后通信一次。如果两层都做列并行，中间就要多一次 AllGather——能省则省。</p>
+<p><strong>记住这个模式</strong>：列并行负责「展开」，行并行负责「收拢」，一次前向只付一次通信。</p>
+<h3 id="13-ep">1.3 EP：把专家分到不同卡<a class="headerlink" href="#13-ep" title="Permanent link">&para;</a></h3>
+<p>MoE 的一层里有多个专家，每个 token 只选 topk 个专家。EP 把专家分散到不同卡：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>卡 0: 专家 0, 1
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>卡 1: 专家 2, 3
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>...
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>token 在卡 0，但选中了卡 1 的专家 2 → 必须把 token 发过去
+</code></pre></div>
+<p>通信分两步：</p>
+<ol>
+<li><strong>dispatch</strong>：把 token 按目标专家发到对应卡；</li>
+<li><strong>combine</strong>：专家算完，把结果送回 token 原来的卡。</li>
+</ol>
+<p>因为每张卡收到的 token 数不一样，用的是 <strong>AllToAllV</strong>（变长版本），不是普通 AllToAll。第 5 节展开。</p>
+<h3 id="14-sp">1.4 SP：切序列<a class="headerlink" href="#14-sp" title="Permanent link">&para;</a></h3>
+<p>长序列放不下时，把序列维切成 P 段。以 Ulysses 为例：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>每张卡先算本地 Q/K/V
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>→ AllToAll：把 head 维重新分配，让每张卡拿到完整的若干 head
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>→ 本地做注意力
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>→ AllToAll 变回来
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>→ 输出投影
+</code></pre></div>
+<ul>
+<li>通信原语：两次 <strong>AllToAll</strong>。</li>
+<li>通信量：与 <code>seq × hidden</code> 成正比。</li>
+<li>直觉：切的是「一句话」，但注意力需要看到其他卡上的 token，所以要在 head 维上换一次布局。</li>
+</ul>
+<h3 id="15-pp">1.5 PP：切层，像流水线<a class="headerlink" href="#15-pp" title="Permanent link">&para;</a></h3>
+<p>把模型按层切成 P 段，卡 0 跑前几层，卡 1 跑中间几层：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>卡 0: layer 0-7   → 激活 → 卡 1: layer 8-15 → ... → 卡 P-1
+</code></pre></div>
+<ul>
+<li>通信原语：相邻 stage 之间的<strong>点对点</strong>发送（P2P），不是集合通信。</li>
+<li>问题：流水线有「气泡」。卡 0 在算第一个 microbatch 时，后面的卡在等。</li>
+<li>缓解：把 batch 切成多个 microbatch，让各 stage 错开执行。</li>
+</ul>
+<p>PP 的通信量不大，难在调度。入门阶段先知道「它和 TP/EP 不是一个维度」就够了。</p>
+<h3 id="16-qwen3-moe">1.6 一个组合示例：Qwen3 MoE<a class="headerlink" href="#16-qwen3-moe" title="Permanent link">&para;</a></h3>
+<p>下面是一组<strong>示意配置</strong>（不是某个具体集群的实测）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>节点内 8 卡：TP=8        （注意力和稠密 MLP 按张量切）
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>跨节点：    EP=16        （专家分散到 16 张卡）
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>跨 POD：    PP=4         （层切成 4 段）
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>全局副本：  DP=2         （两份完整副本，跑不同数据）
+</code></pre></div>
+<p>结构上的理由：</p>
+<ul>
+<li>节点内带宽高 → 放 TP；</li>
+<li>跨节点带宽低 → 尽量少通信，EP 的 AllToAll 要配合低延迟协议；</li>
+<li>层与层之间 → PP，靠 microbatch 藏气泡；</li>
+<li>最外层 → DP，梯度同步。</li>
+</ul>
+<hr />
+<h2 id="2">2. 集合通信：谁发给谁<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<h3 id="21-collective">2.1 什么叫 collective<a class="headerlink" href="#21-collective" title="Permanent link">&para;</a></h3>
+<p><strong>collective（集合通信）</strong>：一组 rank 一起完成的一次通信，所有 rank 都要参与，结果对每个人都是确定的。</p>
+<p>它和「点对点」相对：</p>
+<ul>
+<li>点对点：A 只发给 B，C 不参与；</li>
+<li>集合通信：A、B、C、D 一起参与，少一个人就完成不了。</li>
+</ul>
+<p>入门阶段只需要记住：<strong>集合通信描述的是「谁发给谁、最后谁手里有什么」，算法是另一层的事。</strong></p>
+<h3 id="22">2.2 六个基本原语<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p>约定：<code>N</code> 是 rank 数，<code>S</code> 是最终张量大小，每张卡一开始持有 <code>S/N</code>（AllReduce 例外，每卡持有完整的 S）。</p>
+<table>
+<thead>
+<tr>
+<th>原语</th>
+<th>语义</th>
+<th>每卡发送</th>
+<th>每卡接收</th>
+<th>最后手里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Broadcast</strong></td>
+<td>一张卡发给所有卡</td>
+<td>root 发 <code>S</code>，其他人 0</td>
+<td>非 root 收 <code>S</code></td>
+<td>人人一份 <code>S</code></td>
+</tr>
+<tr>
+<td><strong>Reduce</strong></td>
+<td>所有卡求和，结果给一张卡</td>
+<td>非 root 发 <code>S</code></td>
+<td>root 收 <code>(N−1)S</code></td>
+<td>只有 root 有结果</td>
+</tr>
+<tr>
+<td><strong>AllReduce</strong></td>
+<td>所有卡求和，人人拿到结果</td>
+<td>约 <code>2S(N−1)/N</code>（ring）</td>
+<td>约 <code>2S(N−1)/N</code></td>
+<td>人人一份 <code>S</code></td>
+</tr>
+<tr>
+<td><strong>AllGather</strong></td>
+<td>各卡分片拼成完整张量</td>
+<td><code>S(N−1)/N</code></td>
+<td><code>S(N−1)/N</code></td>
+<td>人人一份 <code>S</code></td>
+</tr>
+<tr>
+<td><strong>ReduceScatter</strong></td>
+<td>先求和，再按卡切片</td>
+<td><code>S(N−1)/N</code></td>
+<td><code>S/N</code></td>
+<td>每人一片 <code>S/N</code></td>
+</tr>
+<tr>
+<td><strong>AllToAll</strong></td>
+<td>每卡把 N 份数据分别发给 N 张卡</td>
+<td><code>S(N−1)/N</code></td>
+<td><code>S(N−1)/N</code></td>
+<td>人人一份 <code>S</code>，但内容不同</td>
+</tr>
+<tr>
+<td><strong>AllToAllV</strong></td>
+<td>同上，但每份长度可以不同</td>
+<td>变长</td>
+<td>变长</td>
+<td>EP 的真实形态</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>表里的流量是「网络上传了多少」，不含本地拷贝。ring 的 <code>2S(N−1)/N</code> 在第 3 节推。</p>
+</blockquote>
+<h3 id="23-4">2.3 用 4 张卡走一遍<a class="headerlink" href="#23-4" title="Permanent link">&para;</a></h3>
+<p>假设 4 张卡，每张卡有一个长度为 4 的数组：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>卡 0: [a0, a1, a2, a3]
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>卡 1: [b0, b1, b2, b3]
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>卡 2: [c0, c1, c2, c3]
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>卡 3: [d0, d1, d2, d3]
+</code></pre></div>
+<p><strong>AllGather</strong>：每张卡只持有其中一个位置的分片，比如卡 0 有 <code>[a0]</code>、卡 1 有 <code>[b1]</code>。AllGather 之后，每张卡都拿到 <code>[a0, b1, c2, d3]</code>。它只拼接，不做运算。</p>
+<p><strong>AllReduce</strong>：每张卡都拿到四个数组逐元素相加的结果。它有「求和」这个动作。</p>
+<p><strong>ReduceScatter</strong>：先做 AllReduce，再按卡切开。卡 0 拿第 0 个元素的和，卡 1 拿第 1 个元素的和……相当于「AllReduce 的省内存版」。</p>
+<p><strong>AllToAll</strong>：把 4 张卡看成一个 4×4 矩阵，每行属于一张卡。AllToAll 之后变成每列属于一张卡：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>卡 0: [a0 b0 c0 d0]
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>卡 1: [a1 b1 c1 d1]
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>卡 2: [a2 b2 c2 d2]
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>卡 3: [a3 b3 c3 d3]
+</code></pre></div>
+<p>每张卡发给每个人的内容都不一样。</p>
+<p><img alt="六种集合通信的发送关系" height="610" loading="lazy" src="../assets/diagrams/03-collectives.svg" width="960" /></p>
+<h3 id="24">2.4 四个容易混的点<a class="headerlink" href="#24" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>容易混</th>
+<th>区别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AllReduce vs AllGather</strong></td>
+<td>AllReduce 有求和；AllGather 只是拼接</td>
+</tr>
+<tr>
+<td><strong>AllGather vs AllToAll</strong></td>
+<td>AllGather 每个人最后拿到相同内容；AllToAll 每个人拿到不同内容</td>
+</tr>
+<tr>
+<td><strong>ReduceScatter vs Scatter</strong></td>
+<td>ReduceScatter 先求和再切；Scatter 只是分发，不运算</td>
+</tr>
+<tr>
+<td><strong>AllToAll vs Broadcast</strong></td>
+<td>Broadcast 是一份内容给所有人；AllToAll 是每人收到不同的份</td>
+</tr>
+</tbody>
+</table>
+<p>一个记忆法：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Gather   = 拼起来
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Scatter  = 切开
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Reduce   = 加起来
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>All      = 每个人都要结果
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>V        = 每份长度可变
+</code></pre></div>
+<hr />
+<h2 id="3">3. 通信代价：起步价 + 运费<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 两个成本<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<p>任何一次消息传递，都可以粗略写成：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>T = α + S / β
+</code></pre></div>
+<ul>
+<li><code>α</code>：固定延迟，跟消息大小无关。包括建链、协议栈、同步这些开销。</li>
+<li><code>β</code>：带宽，单位是字节/秒。<code>S / β</code> 就是「把 S 字节推过去要多久」。</li>
+</ul>
+<p><img alt="延迟主导区与带宽主导区" height="520" loading="lazy" src="../assets/diagrams/05-cost-model.svg" width="900" /></p>
+<table>
+<thead>
+<tr>
+<th>区间</th>
+<th>条件</th>
+<th>谁主导</th>
+<th>优化方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>延迟主导</strong></td>
+<td><code>S</code> 小，<code>α</code> 和 <code>S/β</code> 差不多大</td>
+<td><code>α</code></td>
+<td>减少通信次数、换更短的路径</td>
+</tr>
+<tr>
+<td><strong>带宽主导</strong></td>
+<td><code>S</code> 大，<code>S/β</code> 远大于 <code>α</code></td>
+<td><code>S/β</code></td>
+<td>减少总搬运量、换更宽的链路</td>
+</tr>
+</tbody>
+</table>
+<p>这也是为什么「小消息」和「大消息」要用不同算法：它们优化的不是同一个东西。</p>
+<h3 id="32-ring-allreduce">3.2 ring AllReduce：两阶段，每步只传一小块<a class="headerlink" href="#32-ring-allreduce" title="Permanent link">&para;</a></h3>
+<p><img alt="ring AllReduce 的两个阶段" height="520" loading="lazy" src="../assets/diagrams/04-ring-allreduce.svg" width="960" /></p>
+<p>假设 4 张卡围成一个环，每张卡的数据切成 4 块。</p>
+<p><strong>阶段 1：ReduceScatter（3 步）</strong></p>
+<p>以其中一块 <code>A0</code> 为例：它从卡 0 出发，沿环一格一格地走。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>第 1 步：卡 0 把 A0 发给卡 1，卡 1 算 A0+B0
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>第 2 步：卡 1 把 (A0+B0) 发给卡 2，卡 2 算 A0+B0+C0
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>第 3 步：卡 2 把 (A0+B0+C0) 发给卡 3，卡 3 算 A0+B0+C0+D0
+</code></pre></div>
+<p>其他块也在同时走，只是起点不同。3 步之后，<strong>每张卡恰好持有一块的完整和</strong>——具体是哪一块取决于环的方向，不必在这里背。</p>
+<p><strong>阶段 2：AllGather（再 3 步）</strong></p>
+<p>每张卡把自己手里的「和块」沿环传一圈，收到别人的和块就存下来。3 步之后，每张卡都集齐了 4 块，得到完整的 AllReduce 结果。</p>
+<p><strong>算一下代价</strong>：</p>
+<ul>
+<li>步数：<code>2(N−1)</code>。</li>
+<li>每步传：<code>S/N</code>。</li>
+<li>每卡总发送量：<code>2(N−1) × S/N = 2S(N−1)/N</code>。</li>
+<li>时间：<code>2(N−1)α + 2S(N−1)/(Nβ)</code>。</li>
+</ul>
+<p>当 <code>N</code> 很大时，<code>(N−1)/N ≈ 1</code>，所以每卡大约搬 <code>2S</code>——<strong>和卡数几乎无关</strong>。这是 ring 的核心优点：带宽成本被摊平了。</p>
+<h3 id="33-tree-allreduce">3.3 tree AllReduce：步数少，但每步搬得多<a class="headerlink" href="#33-tree-allreduce" title="Permanent link">&para;</a></h3>
+<p>tree 的思路是把卡组织成二叉树：</p>
+<ol>
+<li>叶子向上归约，每个节点收两个孩子的结果，加起来再往上送；</li>
+<li>
+<p>根拿到全局和后，再向下广播。</p>
+</li>
+<li>
+<p>步数：约 <code>2 log₂N</code>。</p>
+</li>
+<li>每步传：完整的一份 <code>S</code>。</li>
+<li>简化时间：<code>2 log₂N × (α + S/β)</code>。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ring</th>
+<th>tree</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>步数</td>
+<td><code>2(N−1)</code></td>
+<td><code>2 log₂N</code></td>
+</tr>
+<tr>
+<td>每步大小</td>
+<td><code>S/N</code></td>
+<td><code>S</code></td>
+</tr>
+<tr>
+<td>小消息</td>
+<td>步数多，<code>α</code> 叠加，慢</td>
+<td>步数少，快</td>
+</tr>
+<tr>
+<td>大消息</td>
+<td>总搬运量 ≈ <code>2S</code>，快</td>
+<td>总搬运量 ≈ <code>2S log₂N</code>，慢</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论</strong>：小消息看延迟，用 tree 或低延迟协议；大消息看带宽，用 ring。实际库会根据消息大小自动切换。</p>
+<h3 id="34">3.4 拓扑：为什么跨机更贵<a class="headerlink" href="#34" title="Permanent link">&para;</a></h3>
+<p>同样是 8 张卡，节点内和跨节点的代价不一样：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>节点内：HCCS / NVLink，带宽高、延迟低
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>跨节点：RoCE / IB，带宽低、延迟高
+</code></pre></div>
+<p>所以真实系统通常用<strong>分层算法</strong>：节点内先做一次 ring/tree，节点间只传一份，节点内再广播回去。</p>
+<p><strong>不要把跨机链路当成节点内链路用。</strong></p>
+<h3 id="35-8-100-mb">3.5 算一笔账：8 卡、100 MB<a class="headerlink" href="#35-8-100-mb" title="Permanent link">&para;</a></h3>
+<p>取 <code>N = 8</code>、<code>S = 100 MB</code>、<code>α = 10 μs</code>、<code>β = 100 GB/s</code>。</p>
+<p><strong>ring</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>每步传 S/N = 12.5 MB
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>每步时间 = 10 μs + 12.5 MB / 100 GB/s = 135 μs
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>总时间 = 2 × (8−1) × 135 μs = 1.89 ms
+</code></pre></div>
+<p><strong>tree</strong>（简化模型）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>步数 = 2 × log₂8 = 6
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>每步 = 10 μs + 100 MB / 100 GB/s ≈ 1.01 ms
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>总时间 ≈ 6 × 1.01 ms = 6.06 ms
+</code></pre></div>
+<p>这个例子里 ring 快得多。但如果 <code>S = 1 MB</code>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>ring: 每步 10 μs + 12.5 μs = 22.5 μs，总 315 μs
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>tree: 每步 10 μs + 10 μs = 20 μs，总 120 μs
+</code></pre></div>
+<p>tree 反超。<strong>没有永远更快的算法，只有更适合当前消息大小的算法。</strong></p>
+<hr />
+<h2 id="4">4. 通算重叠<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41-vs">4.1 串行 vs 重叠<a class="headerlink" href="#41-vs" title="Permanent link">&para;</a></h3>
+<p><img alt="串行与重叠的时间线" height="480" loading="lazy" src="../assets/diagrams/06-overlap.svg" width="960" /></p>
+<p>假设一次迭代里有两件事：</p>
+<ul>
+<li>通信：把 A 卡的数据搬到 B 卡，耗时 <code>T_comm</code>；</li>
+<li>计算：用搬来的数据做矩阵乘，耗时 <code>T_compute</code>。</li>
+</ul>
+<p><strong>串行</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>[通信 T_comm][计算 T_compute]
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>总时间 = T_comm + T_compute
+</code></pre></div>
+<p><strong>重叠</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>[通信]
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>   [计算，只等自己需要的那一段]
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>总时间 ≈ max(T_comm, T_compute)
+</code></pre></div>
+<p>如果两者差不多大，理论上能快一倍。前提是：<strong>计算能等到「自己需要的那一小段」就开始，而不是等全部通信结束。</strong></p>
+<h3 id="42-barrier_all">4.2 为什么 <code>barrier_all</code> 是反模式<a class="headerlink" href="#42-barrier_all" title="Permanent link">&para;</a></h3>
+<p><code>barrier_all()</code> 的语义是：所有 rank 到齐，才能继续。</p>
+<p>在融合 kernel 里，它意味着：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>通信开始 → 所有 rank 都要等最慢的那个 → 才能开始算
+</code></pre></div>
+<p>哪怕你只需要第一块数据，也得等最后一块搬完。流水线被拉成一条直线，重叠就没了。</p>
+<p><strong>判断规则</strong>：</p>
+<ul>
+<li>初始化、每轮开始、kernel 结尾用一次，合理；</li>
+<li>循环体里用，几乎一定是设计问题。</li>
+</ul>
+<h3 id="43">4.3 按段等待：只等自己需要的<a class="headerlink" href="#43" title="Permanent link">&para;</a></h3>
+<p>假设 A 的数据被切成 4 段，对应 4 个 rank。计算某个 tile 时，只需要覆盖到的那几段：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>tile 0 需要 rank 0 的段 → 等 ready[0]
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>tile 1 需要 rank 0、1 的段 → 等 ready[0..1]
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>...
+</code></pre></div>
+<p>于是通信和计算可以这样交错：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>producer:  [rank0]──[rank1]──[rank2]──[rank3]──►
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>consumer:  tile0 ─► (等 rank0) tile1 ─► (等 rank1) tile2 ─► ...
+</code></pre></div>
+<p>这就是「算到哪、等到哪」。它把「等全体」拆成了「等一段」，是重叠的核心。</p>
+<p>在 Triton-distributed 里，这个「等一段」通常写成：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">dl</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">ready_ptr</span> <span class="o">+</span> <span class="n">rank_beg</span><span class="p">,</span> <span class="n">num</span><span class="o">=</span><span class="n">rank_end</span> <span class="o">-</span> <span class="n">rank_beg</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
+</code></pre></div>
+<p><code>ready[]</code> 是一组信号，producer 每写完一段就 <code>notify</code> 一次。</p>
+<h3 id="44-kernel">4.4 一个 kernel 里怎么同时做通信和计算<a class="headerlink" href="#44-kernel" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>思路</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>拆核</strong></td>
+<td>一部分核做通信，另一部分做计算</td>
+<td>需要硬件支持核间分工</td>
+</tr>
+<tr>
+<td><strong>多流</strong></td>
+<td>通信和计算放不同 stream</td>
+<td>host 侧调度，kernel 内看不到</td>
+</tr>
+<tr>
+<td><strong>单核交替</strong></td>
+<td>同一个核，算一段、发一段</td>
+<td>编程简单，但重叠有限</td>
+</tr>
+</tbody>
+</table>
+<p>有的加速器用<strong>拆核</strong>：编译器把 kernel 拆成矩阵核和向量核两类执行单元，通信和计算可以分属不同的核。全局 barrier 如果同时存在于两类核里，能把两边拉齐，但也会把流水打断。</p>
+<h3 id="45">4.5 什么时候值得重叠<a class="headerlink" href="#45" title="Permanent link">&para;</a></h3>
+<p>先算通信占比：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>r = T_comm / (T_comm + T_compute)
+</code></pre></div>
+<ul>
+<li><code>r &lt; 10%</code>：重叠收益有限，先把代码写对；</li>
+<li><code>10% ≤ r ≤ 50%</code>：值得做，收益大约是把 <code>T_comm</code> 藏掉一部分；</li>
+<li><code>r &gt; 50%</code>：先考虑减少通信量或换算法，而不是硬叠。</li>
+</ul>
+<p>还要看两个前提：</p>
+<ol>
+<li><strong>计算能不能切段</strong>：如果必须等全部数据才能开始，拆核也没用；</li>
+<li><strong>同步开销是否小于收益</strong>：按段等待本身有信号开销，段太细反而更慢。</li>
+</ol>
+<p><strong>重叠不是免费的，它用「更复杂的同步」换「更少等待」。</strong></p>
+<hr />
+<h2 id="5-ep-moe">5. EP 与 MoE<a class="headerlink" href="#5-ep-moe" title="Permanent link">&para;</a></h2>
+<h3 id="51-moe">5.1 MoE 一层在做什么<a class="headerlink" href="#51-moe" title="Permanent link">&para;</a></h3>
+<p>普通 FFN 是「每个 token 都过同一个 MLP」。MoE 换成「每个 token 只过少数几个专家」：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>1. gate 给每个 token 打分，选出 topk 个专家
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>2. token 被送到这些专家所在的卡
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>3. 专家各自算自己的 FFN
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>4. 结果按 gate 权重加权，送回 token 原来的位置
+</code></pre></div>
+<p>假设 <code>topk = 2</code>，一个 token 就只算两个专家，而不是全部。参数量可以很大，但每个 token 的计算量不变——这就是 MoE 省算力的原因。</p>
+<p>代价是：<strong>token 要跨卡搬家。</strong></p>
+<h3 id="52-ep">5.2 EP 把专家分开放<a class="headerlink" href="#52-ep" title="Permanent link">&para;</a></h3>
+<p><img alt="EP 的 dispatch 与 combine" height="540" loading="lazy" src="../assets/diagrams/07-ep-dispatch-combine.svg" width="960" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>卡 0: 专家 0, 1
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>卡 1: 专家 2, 3
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>卡 2: 专家 4, 5
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>卡 3: 专家 6, 7
+</code></pre></div>
+<p>每个 rank 手里有一批 token，但 token 选中的专家可能在任何一张卡上。于是需要两步：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>方向</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>dispatch</strong></td>
+<td>token 所在卡 → 专家所在卡</td>
+<td>把 token 按目标专家送过去</td>
+</tr>
+<tr>
+<td><strong>combine</strong></td>
+<td>专家所在卡 → token 原卡</td>
+<td>把算完的结果送回去</td>
+</tr>
+</tbody>
+</table>
+<p>这两步都是 <strong>AllToAllV</strong>：每张卡发给不同目标的数据长度不一样。</p>
+<h3 id="53-alltoallv">5.3 为什么必须是 AllToAllV<a class="headerlink" href="#53-alltoallv" title="Permanent link">&para;</a></h3>
+<p>普通 AllToAll 要求「每张卡发给每张卡的数据块等长」。EP 不满足这个条件：</p>
+<ul>
+<li>热门专家收到的 token 多，冷门专家收到的少；</li>
+<li>每张卡上的 token 数也可能不同；</li>
+<li>每个 token 只去 topk 个专家，不是所有专家。</li>
+</ul>
+<p>所以每张卡发给各目标卡的数据长度是<strong>变长</strong>的。AllToAllV 除了数据本身，还要传「每个目标收多少」的计数。</p>
+<h3 id="54">5.4 通信量怎么估<a class="headerlink" href="#54" title="Permanent link">&para;</a></h3>
+<p>设：</p>
+<ul>
+<li><code>T</code>：token 数；</li>
+<li><code>topk</code>：每个 token 选几个专家；</li>
+<li><code>H</code>：hidden 维；</li>
+<li><code>b</code>：每个元素的字节数（bf16 是 2）。</li>
+</ul>
+<p>一次 dispatch 搬运的元素数约 <code>T × topk × H</code>，字节数再乘 <code>b</code>。combine 同样搬一遍，所以一个 MoE 层来回大约 <strong>2 倍</strong> 这个量。</p>
+<p>例子：<code>T = 8192</code>、<code>topk = 8</code>、<code>H = 7168</code>、bf16：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>dispatch ≈ 8192 × 8 × 7168 × 2 B ≈ 0.94 GB
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>来回 ≈ 1.9 GB
+</code></pre></div>
+<p>这还只是一个 MoE 层。层数一多，通信量非常可观——这就是 EP 必须做重叠的原因。</p>
+<h3 id="55-ep">5.5 为什么 EP 最难<a class="headerlink" href="#55-ep" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>难点</th>
+<th>具体表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>不规则</strong></td>
+<td>每张卡收发的长度不同，不能套用等长的 ring</td>
+</tr>
+<tr>
+<td><strong>负载不均</strong></td>
+<td>热门专家排队，冷门专家闲着；整体被最慢的专家拖住</td>
+</tr>
+<tr>
+<td><strong>尾延迟</strong></td>
+<td>decode 阶段 token 少、消息小，延迟主导，带宽用不满</td>
+</tr>
+<tr>
+<td><strong>动态性</strong></td>
+<td>每个 batch 的路由结果不同，buffer 大小和计数都要动态算</td>
+</tr>
+<tr>
+<td><strong>同步复杂</strong></td>
+<td>dispatch 完才能算，算完才能 combine，中间还要等最慢的专家</td>
+</tr>
+</tbody>
+</table>
+<p>常见缓解手段：</p>
+<ul>
+<li><strong>capacity factor</strong>：给每个专家设容量上限，超出的 token 丢弃或排队；会损失精度，但能控制尾延迟。</li>
+<li><strong>计算通信重叠</strong>：专家算的时候，下一批 token 已经在路上；按专家分段等待。</li>
+</ul>
+<hr />
+<h2 id="6">6. 速查表<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>你要判断的</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>这个算子该不该切</td>
+<td>通信量 / 计算量的比例；<code>r</code> 小于 10% 先别切</td>
+</tr>
+<tr>
+<td>TP 列并行还是行并行</td>
+<td>输出要不要拼（AllGather）还是求和（AllReduce）</td>
+</tr>
+<tr>
+<td>用 ring 还是 tree</td>
+<td>小消息 tree，大消息 ring；看 <code>S/β</code> 和 <code>α</code> 谁大</td>
+</tr>
+<tr>
+<td>该不该用 <code>barrier_all</code></td>
+<td>循环体里不要用；用按段 <code>dl.wait</code></td>
+</tr>
+<tr>
+<td>EP 为什么慢</td>
+<td>先看最热专家，再看 AllToAllV 的变长计数</td>
+</tr>
+<tr>
+<td>通信时间怎么估</td>
+<td><code>T = α + S/β</code>；ring 再乘 <code>2(N−1)</code> 步</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7">7. 自测<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ol>
+<li>单卡的三个瓶颈是什么？分别对应哪种并行思路？</li>
+<li>TP 列并行和行并行，分别用哪个集合通信原语？为什么？</li>
+<li>为什么 MLP 通常做成「列并行 + 行并行」，而不是两层都列并行？</li>
+<li>EP 为什么必须用 AllToAllV？</li>
+<li>AllReduce 和 AllGather 的本质区别是什么？</li>
+<li>4 张卡做 AllToAll，每张卡最后拿到的是相同内容还是不同内容？</li>
+<li>ring AllReduce 每张卡的总发送量是多少？为什么 N 大时趋近 <code>2S</code>？</li>
+<li>小消息和大消息分别适合 ring 还是 tree？为什么？</li>
+<li><code>barrier_all</code> 放在循环体里为什么会破坏重叠？</li>
+<li>通信占比 <code>r</code> 很小时，为什么不一定值得做重叠？</li>
+<li><code>T = 2048</code>、<code>topk = 2</code>、<code>H = 4096</code>、bf16，一次 dispatch 大约搬多少字节？</li>
+<li>8 卡、<code>S = 10 MB</code>、<code>α = 10 μs</code>、<code>β = 50 GB/s</code>，ring 的每步时间和总时间大约多少？</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+
+1. 显存、算力、时延；对应切开、并行、重叠与调度。
+2. 列并行用 AllGather（每卡只有输出的一部分列，要拼接）；行并行用 AllReduce（每卡算的是部分和，要相加）。
+3. 两层都列并行，中间要多一次 AllGather；列 + 行只在最后 AllReduce 一次。
+4. 每个专家收到的 token 数不同，发往各目标卡的数据长度不等。
+5. AllReduce 有求和；AllGather 只拼接，不运算。
+6. 不同内容：每张卡拿到各卡发给它的那一份。
+7. `2S(N−1)/N`；每步只传 `S/N`，共 `2(N−1)` 步，N 大时系数趋近 2。
+8. 小消息 tree（步数少、延迟低）；大消息 ring（总搬运量小）。
+9. 它要求所有 rank 到齐，最慢的通信段会拖住所有计算。
+10. 重叠收益上限是通信时间；通信占比低时，复杂同步的开销可能超过收益。
+11. `2048 × 2 × 4096 × 2 B ≈ 33.6 MB`。
+12. 每步 `10 μs + 1.25 MB / 50 GB/s = 35 μs`；总 `2×7×35 μs = 490 μs`。
+
+</details>
+
+<hr />
+<h2 id="8">8. 术语表<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rank / world size</td>
+<td>进程编号 / 总数</td>
+</tr>
+<tr>
+<td>collective</td>
+<td>一组 rank 一起完成的通信</td>
+</tr>
+<tr>
+<td>AllReduce</td>
+<td>求和后人人有完整结果</td>
+</tr>
+<tr>
+<td>AllGather</td>
+<td>各卡分片拼成完整张量</td>
+</tr>
+<tr>
+<td>ReduceScatter</td>
+<td>求和后各拿一片</td>
+</tr>
+<tr>
+<td>AllToAll</td>
+<td>每卡给每人发不同的份</td>
+</tr>
+<tr>
+<td>AllToAllV</td>
+<td>同上，长度可变</td>
+</tr>
+<tr>
+<td>α / β</td>
+<td>固定延迟 / 带宽</td>
+</tr>
+<tr>
+<td>ring / tree</td>
+<td>两种 AllReduce 算法</td>
+</tr>
+<tr>
+<td>TP / EP / SP / PP / DP</td>
+<td>切张量 / 专家 / 序列 / 层 / batch</td>
+</tr>
+<tr>
+<td>dispatch / combine</td>
+<td>MoE 的送出 / 送回</td>
+</tr>
+<tr>
+<td>通算重叠</td>
+<td>通信和计算同时进行</td>
+</tr>
+<tr>
+<td>barrier_all</td>
+<td>全员到齐才继续，粒度粗</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="9">9. 下一步<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<ul>
+<li>想看这套东西怎么落到 Triton：读 <a href="../triton-distributed/">Triton-distributed：一篇讲完</a>。</li>
+<li>想直接跑代码：从仓库的 allgather tutorial 开始，再看重叠版 AG-GEMM。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../archive/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 全部文章">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                全部文章
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../operator-compilation-triton-ascend/" class="md-footer__link md-footer__link--next" aria-label="下一页: 算子编译入门">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                算子编译入门
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Wallace · AI Expedition
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.instant", "content.code.copy", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+    
+  </body>
+</html>

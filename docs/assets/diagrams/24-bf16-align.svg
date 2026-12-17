@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="bf16 alignment">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#0b6e84"/></marker>
+<marker id="arw" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/></marker>
+</defs>
+<style>
+text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.t { font-size: 18px; font-weight: 600; fill: #081a24; }
+.s { font-size: 12.5px; fill: #4a5f6c; }
+.h { font-size: 13.5px; font-weight: 600; fill: #081a24; }
+.sm { font-size: 11.5px; fill: #4a5f6c; }
+.m { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #081a24; }
+.ml { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11.5px; fill: #dce8ed; }
+.n { font-size: 11px; fill: #7e97a4; }
+</style>
+<rect width="760" height="360" fill="#ffffff"/>
+<text class="t" x="30" y="36">bf16 对齐：slice 上浮前后差 16 字节</text>
+<text class="s" x="30" y="58">同样 offset=8，元素类型决定起始字节</text>
+<text class="h" x="30" y="86">原顺序：extf 在前</text>
+<rect x="30" y="96" width="130" height="52" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="95.0" y="118" text-anchor="middle" fill="#081a24">bf16 [64]</text>
+<text class="sm" x="95.0" y="136" text-anchor="middle">2B / 元素</text>
+<rect x="190" y="96" width="110" height="52" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="245.0" y="118" text-anchor="middle" fill="#081a24">arith.extf</text>
+<text class="sm" x="245.0" y="136" text-anchor="middle">bf16 → f32</text>
+<rect x="330" y="96" width="130" height="52" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="395.0" y="118" text-anchor="middle" fill="#081a24">f32 [64]</text>
+<text class="sm" x="395.0" y="136" text-anchor="middle">4B / 元素</text>
+<rect x="490" y="96" width="240" height="52" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="610.0" y="118" text-anchor="middle" fill="#0b6e84">extract_slice @8</text>
+<text class="sm" x="610.0" y="136" text-anchor="middle">8 × 4B = 32B，32B 对齐 ✓</text>
+<path d="M160 122 H185" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M300 122 H325" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M460 122 H485" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<text class="h" x="30" y="196" fill="#b45309">上浮后：slice 在前</text>
+<rect x="30" y="206" width="130" height="52" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="95.0" y="228" text-anchor="middle" fill="#081a24">bf16 [64]</text>
+<text class="sm" x="95.0" y="246" text-anchor="middle">2B / 元素</text>
+<rect x="190" y="206" width="190" height="52" rx="2" fill="#f8efe0" stroke="#b45309" stroke-width="1.2"/>
+<text class="h" x="285.0" y="228" text-anchor="middle" fill="#b45309">extract_slice @8</text>
+<text class="sm" x="285.0" y="246" text-anchor="middle">8 × 2B = 16B，只 16B 对齐 ✗</text>
+<rect x="410" y="206" width="110" height="52" rx="2" fill="#fff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="465.0" y="228" text-anchor="middle" fill="#081a24">arith.extf</text>
+<text class="sm" x="465.0" y="246" text-anchor="middle">再转 f32</text>
+<rect x="550" y="206" width="180" height="52" rx="2" fill="#f8efe0" stroke="#b45309" stroke-width="1.2"/>
+<text class="h" x="640.0" y="228" text-anchor="middle" fill="#b45309">vcast</text>
+<text class="sm" x="640.0" y="246" text-anchor="middle">需要 32B，崩</text>
+<path d="M160 232 H185" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M380 232 H405" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arw)"/>
+<path d="M520 232 H545" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arw)"/>
+<text class="n" x="30" y="342">同一个 offset，元素变窄一半，字节偏移也减半；这就是 slice 上浮后出问题的原因。</text>
+</svg>

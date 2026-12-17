@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-label="three programming levels">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#0b6e84"/></marker>
+<marker id="arw" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/></marker>
+</defs>
+<style>
+text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.t { font-size: 18px; font-weight: 600; fill: #081a24; }
+.s { font-size: 12.5px; fill: #4a5f6c; }
+.h { font-size: 13.5px; font-weight: 600; fill: #081a24; }
+.sm { font-size: 11.5px; fill: #4a5f6c; }
+.m { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #081a24; }
+.ml { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #dce8ed; }
+.n { font-size: 11px; fill: #7e97a4; }
+</style>
+<rect width="760" height="340" fill="#ffffff"/>
+<text class="t" x="30" y="36">三种写法：控制力与开发成本</text>
+<text class="s" x="30" y="58">从 block 级到 tile 级显式控制，再到线程级</text>
+<rect x="40" y="82" width="210" height="176" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="56" y="108">Triton</text>
+<text class="sm" x="56" y="126">block / program</text>
+<text class="sm" x="56" y="154">• 块级代码</text>
+<text class="sm" x="56" y="178">• 编译器管 shared / layout / pipeline</text>
+<text class="sm" x="56" y="202">• 上手快，控制粒度较粗</text>
+<rect x="275" y="82" width="210" height="176" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="291" y="108">TileLang</text>
+<text class="sm" x="291" y="126">tile + 显式内存</text>
+<text class="sm" x="291" y="154">• 显式 alloc_shared / fragment</text>
+<text class="sm" x="291" y="178">• T.copy / T.Pipelined</text>
+<text class="sm" x="291" y="202">• 控制与可读性折中</text>
+<rect x="510" y="82" width="210" height="176" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="526" y="108">CUDA</text>
+<text class="sm" x="526" y="126">thread + shared</text>
+<text class="sm" x="526" y="154">• 手写线程与同步</text>
+<text class="sm" x="526" y="178">• 控制最细</text>
+<text class="sm" x="526" y="202">• 开发成本最高</text>
+<path d="M60 292 H690" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<text class="sm" x="60" y="284">控制力 / 性能上限 →</text>
+<text class="sm" x="700" y="284" text-anchor="end">开发成本 →</text>
+<text class="n" x="30" y="326">TileLang 的位置：比 Triton 多一层显式控制，比 CUDA 少一层线程细节。</text>
+</svg>

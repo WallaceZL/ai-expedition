@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="TileLang memory hierarchy">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#0b6e84"/></marker>
+<marker id="arw" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/></marker>
+</defs>
+<style>
+text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.t { font-size: 18px; font-weight: 600; fill: #081a24; }
+.s { font-size: 12.5px; fill: #4a5f6c; }
+.h { font-size: 13.5px; font-weight: 600; fill: #081a24; }
+.sm { font-size: 11.5px; fill: #4a5f6c; }
+.m { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #081a24; }
+.ml { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #dce8ed; }
+.n { font-size: 11px; fill: #7e97a4; }
+</style>
+<rect width="760" height="400" fill="#ffffff"/>
+<text class="t" x="30" y="36">TileLang 把缓冲区放到哪：GPU 与 Ascend 950</text>
+<text class="s" x="30" y="58">显式分配 + 显式搬运，布局由推断补全</text>
+<text class="h" x="30" y="88">GPU（CUDA / HIP / Metal）</text>
+<rect x="30" y="104" width="320" height="50" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="190.0" y="127.0" text-anchor="middle" fill="#081a24">Global Memory</text>
+<text class="sm" x="190.0" y="144.0" text-anchor="middle" fill="#4a5f6c">HBM / DRAM</text>
+<path d="M190 154 V170" fill="none" stroke="#0b6e84" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="30" y="174" width="320" height="50" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="190.0" y="197.0" text-anchor="middle" fill="#081a24">Shared Memory</text>
+<text class="sm" x="190.0" y="214.0" text-anchor="middle" fill="#4a5f6c">T.alloc_shared</text>
+<path d="M190 224 V240" fill="none" stroke="#0b6e84" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="30" y="244" width="320" height="50" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="190.0" y="267.0" text-anchor="middle" fill="#081a24">Register / Fragment</text>
+<text class="sm" x="190.0" y="284.0" text-anchor="middle" fill="#4a5f6c">T.alloc_fragment + layout 推断</text>
+<path d="M190 294 V310" fill="none" stroke="#0b6e84" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="30" y="314" width="320" height="50" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="190.0" y="337.0" text-anchor="middle" fill="#081a24">Tensor Core</text>
+<text class="sm" x="190.0" y="354.0" text-anchor="middle" fill="#4a5f6c">T.gemm</text>
+<text class="h" x="400" y="88">Ascend 950</text>
+<rect x="400" y="104" width="320" height="50" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="560.0" y="127.0" text-anchor="middle" fill="#081a24">Global Memory (GM)</text>
+<text class="sm" x="560.0" y="144.0" text-anchor="middle" fill="#4a5f6c">HBM</text>
+<path d="M560 154 V170" fill="none" stroke="#0b6e84" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="400" y="174" width="320" height="50" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="560.0" y="197.0" text-anchor="middle" fill="#081a24">UB / L1</text>
+<text class="sm" x="560.0" y="214.0" text-anchor="middle" fill="#4a5f6c">T.alloc_shared / T.alloc_l1</text>
+<path d="M560 224 V240" fill="none" stroke="#0b6e84" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="400" y="244" width="320" height="50" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.2"/>
+<text class="h" x="560.0" y="267.0" text-anchor="middle" fill="#081a24">L0A / L0B / L0C</text>
+<text class="sm" x="560.0" y="284.0" text-anchor="middle" fill="#4a5f6c">T.alloc_l0a / l0b / l0c</text>
+<path d="M560 294 V310" fill="none" stroke="#0b6e84" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="400" y="314" width="320" height="50" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="560.0" y="337.0" text-anchor="middle" fill="#081a24">Cube / Vector</text>
+<text class="sm" x="560.0" y="354.0" text-anchor="middle" fill="#4a5f6c">SimdVF / SimtVF</text>
+<text class="n" x="30" y="382">同一套 tile 语言，不同后端映射到各自的存储层级。</text>
+</svg>

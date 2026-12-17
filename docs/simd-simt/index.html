@@ -1,0 +1,1668 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="关于我对 AI 的探索记录">
+      
+      
+        <meta name="author" content="Wallace">
+      
+      
+        <link rel="canonical" href="https://wallacezl.github.io/ai-expedition/simd-simt/">
+      
+      
+        <link rel="prev" href="../operator-compilation-triton-ascend/">
+      
+      
+        <link rel="next" href="../triton-ir/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>SIMD 与 SIMT - AI Expedition</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <meta name="theme-color" content="#061821">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/plex-sans-400.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/plex-sans-600.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/plex-mono-400.woff2">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#simd-simt-triton-ascend" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="AI Expedition" class="md-header__button md-logo" aria-label="AI Expedition" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AI Expedition
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              SIMD 与 SIMT
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到深色"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到浅色"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../archive/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  全部文章
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../distributed-parallelism/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分布式与并行
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../operator-compilation-triton-ascend/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  系统与编译
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../about/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  关于
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="AI Expedition" class="md-nav__button md-logo" aria-label="AI Expedition" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    AI Expedition
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../archive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    全部文章
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分布式与并行
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    分布式与并行
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distributed-parallelism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分布式并行入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统与编译
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    系统与编译
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operator-compilation-triton-ascend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算子编译入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIMD 与 SIMT
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIMD 与 SIMT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. 先把两个词放回它们的位置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-simd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. SIMD：一条指令，多份数据
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-simt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. SIMT：一条指令，多个线程
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 一张表对比，但边界没那么绝对
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-triton-tile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Triton 的 tile 模型：语言层不选边
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ascend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Ascend 为什么准备两条路
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-mask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. mask 的形状为什么能决定路径
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-simd-simt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 性能直觉：什么时候 SIMD 快，什么时候 SIMT 快
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 常见误解
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 自测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 术语表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 下一步
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../triton-ir/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    读懂 Triton IR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tilelang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TileLang
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../triton-distributed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triton-distributed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. 先把两个词放回它们的位置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-simd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. SIMD：一条指令，多份数据
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-simt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. SIMT：一条指令，多个线程
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 一张表对比，但边界没那么绝对
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-triton-tile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Triton 的 tile 模型：语言层不选边
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ascend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Ascend 为什么准备两条路
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-mask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. mask 的形状为什么能决定路径
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-simd-simt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 性能直觉：什么时候 SIMD 快，什么时候 SIMT 快
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 常见误解
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 自测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 术语表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 下一步
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="simd-simt-triton-ascend">SIMD 与 SIMT：从执行模型到 Triton-Ascend 的两条路径<a class="headerlink" href="#simd-simt-triton-ascend" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>读者</strong>：写过 Triton kernel，想弄懂 SIMD/SIMT、mask 和 Triton-Ascend 后端为什么会有两条执行路径。</p>
+<p><strong>读完你能</strong>：说清 SIMD 与 SIMT 的执行差异、发散和 mask 的工作方式、Triton 的 tile 如何降到 Ascend 的 SIMD/SIMT 两条路、axis-discrete mask 为什么有时能走 SIMD、什么时候只能走 SIMT。</p>
+<p><strong>前置</strong>：Triton 块思维（见<a href="../operator-compilation-triton-ascend/">《算子编译入门》</a>）。</p>
+<p><strong>基线</strong>：triton-ascend 3.6.0，2026-12。概念和路由以当前分支为准，具体开关名可能随版本调整。</p>
+</blockquote>
+<hr />
+<h2 id="0">0. 先把两个词放回它们的位置<a class="headerlink" href="#0" title="Permanent link">&para;</a></h2>
+<h3 id="01">0.1 一句话<a class="headerlink" href="#01" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>SIMD</strong>（Single Instruction, Multiple Data）：一条指令同时处理<strong>一组数据</strong>，所有 lane 共享同一个控制流，差异靠 <strong>mask 寄存器</strong>表达。</li>
+<li><strong>SIMT</strong>（Single Instruction, Multiple Threads）：一组<strong>线程</strong>执行同一条指令，但每个线程有自己的寄存器和状态；控制流不一致时用 <strong>active mask + 分支串行化</strong>处理。</li>
+<li>在 <code>triton-ascend</code> 里，SIMD/SIMT 首先是<strong>两种 lowering / 执行模板</strong>：</li>
+<li>SIMD 路由：尽量用向量指令 + DMA，适合<strong>连续、结构化</strong>的访问；</li>
+<li>SIMT 模板：逐 lane 处理，适合 <strong>gather/scatter（间接访问）</strong>这类没有固定步长的访问。</li>
+</ul>
+<p>把这三句话记住，后面的路由、mask 形状和性能判断都围绕它们展开。</p>
+<h3 id="02">0.2 本文路线<a class="headerlink" href="#02" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>两种执行模型（SIMD / SIMT）
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>        ↓
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>发散与 masked 访存的差异
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        ↓
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Triton 的 tile 模型：语言层不绑定执行模型
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        ↓
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Ascend 为什么准备两条路
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        ↓
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>mask 的形状如何影响“判据 → 路由”
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        ↓
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>性能直觉与常见误解
+</code></pre></div>
+<hr />
+<h2 id="1-simd">1. SIMD：一条指令，多份数据<a class="headerlink" href="#1-simd" title="Permanent link">&para;</a></h2>
+<h3 id="11-lane-mask">1.1 lane、向量寄存器和 mask<a class="headerlink" href="#11-lane-mask" title="Permanent link">&para;</a></h3>
+<p>SIMD 的数据并行单位是 <strong>lane</strong>（向量元素槽）。一条向量指令会作用在一组 lane 上：</p>
+<p><img alt="SIMD：一条指令同时对多个 lane 做加法，mask 决定哪些 lane 写回" height="320" loading="lazy" src="../assets/diagrams/15-simd-lanes.svg" width="760" /></p>
+<p>几个关键点：</p>
+<ul>
+<li>所有 lane 共用<strong>一个控制流</strong>，不存在“lane 0 走 if、lane 1 走 else”；</li>
+<li>不同 lane 是否生效，由 <strong>mask 寄存器</strong>决定；mask 为 0 的 lane 仍然占指令带宽，只是不写回；</li>
+<li>向量 load/store 通常要求地址连续、对齐，才能一次搬一组数据；</li>
+<li>典型硬件：CPU 的 SSE/AVX/NEON、DSP、Ascend 的 vector 单元。</li>
+</ul>
+<h3 id="12-simd-select">1.2 分支在 SIMD 里变成 select<a class="headerlink" href="#12-simd-select" title="Permanent link">&para;</a></h3>
+<p>SIMD 没有“分支发散”的硬件机制，只有 mask。源码里的 <code>if/else</code> 通常会被改写成“两边都算，再用 mask 选”：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 语义上：if x[i] &gt; 0: y[i] = a[i] else: y[i] = b[i]</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">mask</span> <span class="o">=</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">y</span> <span class="o">=</span> <span class="n">select</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+</code></pre></div>
+<p>两条路径都会算，代价是多余的计算；换来的是控制流整齐、没有分支串行。</p>
+<h3 id="13-masked-mask0">1.3 masked 访存：mask=0 不一定“安全”<a class="headerlink" href="#13-masked-mask0" title="Permanent link">&para;</a></h3>
+<p>不同向量 ISA 对 masked load/store 的保证不同：有的保证 mask=0 的 lane 不会触发越界 fault，有的不保证。编译器因此常常不敢直接依赖“mask=0 就不会访问”。</p>
+<p>在 <code>triton-ascend</code> 的离散 mask 场景里，遇到 masked store 时，常见的安全改写是 <strong>RMW（read-modify-write）</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 原始写法：discMask 可能指向非法地址，直接 store 不安全</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># tl.store(p, v, mask=discMask)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># SIMD 安全改写：只在确定安全的 contMask 上读写</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">old</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">contMask</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">new</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">discMask</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">old</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">tl</span><span class="o">.</span><span class="n">store</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">new</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">contMask</span><span class="p">)</span>
+</code></pre></div>
+<p>这里的 <code>contMask</code> 是 <code>decomposeAndMask</code> 拆出来的“连续 / 安全部分”，<code>discMask</code> 是“数据相关部分”。这段改写的本质，是把“可能越界的离散写”变成“安全地址上的整块读 + select + 整块写”。</p>
+<hr />
+<h2 id="2-simt">2. SIMT：一条指令，多个线程<a class="headerlink" href="#2-simt" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 每个线程有自己的状态<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<p>SIMT 的并行单位是 <strong>thread</strong>。一组线程（NVIDIA 叫 warp，通常 32 个；AMD 叫 wavefront）锁步执行同一条指令，但每个线程有自己的 PC、寄存器和地址：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>warp（32 threads），同一条指令：
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>thread 0:  load A[0]  → add → store
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>thread 1:  load A[1]  → add → store
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>...
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>thread 31: load A[31] → add → store
+</code></pre></div>
+<p>关键差异：</p>
+<ul>
+<li><strong>每个线程可以算自己的地址</strong>，所以天然支持 gather/scatter；</li>
+<li>32 个线程可以访问 32 个互不相邻的地址，不需要“整块连续”；</li>
+<li>代价是地址计算、访存合并和分支控制的指令开销。</li>
+</ul>
+<h3 id="22">2.2 发散：分支路径串行执行<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p>如果线程 0 走 <code>if</code>、线程 1 走 <code>else</code>，硬件会把两条路径<strong>串行执行</strong>，每次只激活一部分线程：</p>
+<p><img alt="SIMT 发散：同一个 warp 的 if/else 被拆成两遍执行，active mask 不同" height="360" loading="lazy" src="../assets/diagrams/16-simt-divergence.svg" width="760" /></p>
+<ul>
+<li>第一遍：active mask 标记走 <code>if</code> 的线程，其他线程等待；</li>
+<li>第二遍：active mask 标记走 <code>else</code> 的线程，其余等待；</li>
+<li>发散越严重，线程利用率越低。</li>
+</ul>
+<p>这里的 mask 是 <strong>active mask / predicate</strong>，表示“这个线程当前是否活跃”，和 SIMD 的向量 mask 寄存器不是同一个东西。</p>
+<h3 id="23-masked">2.3 masked 访存<a class="headerlink" href="#23-masked" title="Permanent link">&para;</a></h3>
+<p>SIMT 里 mask=0 的线程通常直接跳过这次访问，因此天然不会越界；这也是 gather/scatter 在 SIMT 上更自然的原因。</p>
+<hr />
+<h2 id="3">3. 一张表对比，但边界没那么绝对<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>SIMD</th>
+<th>SIMT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并行单位</td>
+<td>lane（向量元素槽）</td>
+<td>thread（线程）</td>
+</tr>
+<tr>
+<td>控制流</td>
+<td>全体共享一个 PC</td>
+<td>每线程有 PC/状态；发散时分路径串行</td>
+</tr>
+<tr>
+<td>寄存器</td>
+<td>向量寄存器，一条指令覆盖多 lane</td>
+<td>每线程一组寄存器</td>
+</tr>
+<tr>
+<td>数据差异</td>
+<td>mask 寄存器</td>
+<td>active mask / predicate</td>
+</tr>
+<tr>
+<td>内存访问</td>
+<td>连续、对齐最友好</td>
+<td>每线程独立地址，天然支持 gather/scatter</td>
+</tr>
+<tr>
+<td>发散代价</td>
+<td>masked lane 空转</td>
+<td>分支路径串行，部分线程空转</td>
+</tr>
+<tr>
+<td>典型硬件</td>
+<td>CPU AVX、DSP、Ascend vector</td>
+<td>GPU、Ascend SIMT 模板</td>
+</tr>
+<tr>
+<td>编程抽象</td>
+<td>intrinsics / 向量类型</td>
+<td>线程 / block / warp</td>
+</tr>
+</tbody>
+</table>
+<p>现实中边界没有这么干净：GPU 是 SIMT，但内部也有向量 load/store；Ascend 既有 vector 单元，也有为间接访问准备的逐 lane 模板。<strong>在 <code>triton-ascend</code> 里，SIMD/SIMT 首先描述的是编译器选择的 lowering 路径</strong>，不要把它死记成“两种硬件”。</p>
+<hr />
+<h2 id="4-triton-tile">4. Triton 的 tile 模型：语言层不选边<a class="headerlink" href="#4-triton-tile" title="Permanent link">&para;</a></h2>
+<h3 id="41-lane">4.1 你写的是块，不是 lane 或线程<a class="headerlink" href="#41-lane" title="Permanent link">&para;</a></h3>
+<p>Triton 的抽象是 <strong>tile / block</strong>：你描述“一个 program 处理一块 tensor”，不直接写 lane，也不直接写 thread。</p>
+<ul>
+<li>在 GPU 后端，Triton 把 tile 降到 <strong>SIMT</strong>：tile 被切成线程并行；</li>
+<li>在 Ascend 后端，tile 可以先走 <strong>向量指令 + DMA（SIMD 风格）</strong>，遇到间接访问时再落到 <strong>SIMT 模板</strong>；</li>
+<li>所以同一段 <code>@triton.jit</code> 代码，在不同后端、不同访存形态下，可能走完全不同的执行路径。</li>
+</ul>
+<h3 id="42">4.2 同一段代码，两种访存形态<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 连续访存：offsets 是固定步长的规则偏移</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">offsets</span> <span class="o">=</span> <span class="n">pid</span> <span class="o">*</span> <span class="n">BLOCK</span> <span class="o">+</span> <span class="n">tl</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">BLOCK</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">x</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">ptr</span> <span class="o">+</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">offsets</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># 间接访存：idx 来自运行时数据，地址没有固定步长</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">idx</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">indices</span> <span class="o">+</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">offsets</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">y</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">table</span> <span class="o">+</span> <span class="n">idx</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">offsets</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>访存形态</th>
+<th>典型特征</th>
+<th>更可能走</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>连续、对齐的块读写</td>
+<td>每维固定步长，连续轴明确</td>
+<td>SIMD：向量指令 + DMA</td>
+</tr>
+<tr>
+<td>规则 mask 的块读写</td>
+<td>mask 沿某条轴恒定</td>
+<td>先看能否结构化；能则 SIMD</td>
+</tr>
+<tr>
+<td>gather / scatter</td>
+<td>地址来自运行时索引，无固定步长</td>
+<td>SIMT 模板：逐 lane 间接访问</td>
+</tr>
+<tr>
+<td>稀疏、离散 mask</td>
+<td>谓词逐 lane 不同</td>
+<td>SIMT / indirect</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-simt">4.3 什么时候会看到 SIMT<a class="headerlink" href="#43-simt" title="Permanent link">&para;</a></h3>
+<p>在 Ascend 后端，下面这些情况容易落到 SIMT 路径：</p>
+<ul>
+<li><code>tl.load</code> / <code>tl.store</code> 的地址来自运行时索引（间接访问）；</li>
+<li>指针的某些轴不是 structured（没有固定步长）；</li>
+<li>masked 访问的谓词逐 lane 不同，无法表达成“整块 load + select”；</li>
+<li>形态需要 <code>triton_indirect_*</code> 这类逐 lane 的 indirect lowering。</li>
+</ul>
+<hr />
+<h2 id="5-ascend">5. Ascend 为什么准备两条路<a class="headerlink" href="#5-ascend" title="Permanent link">&para;</a></h2>
+<p>Ascend AI Core 不是 GPU，它的存储层级和执行单元不同。可以先抓住四个角色：</p>
+<ul>
+<li><strong>vector 单元</strong>：按固定宽度处理向量运算，适合连续、规整的数据；</li>
+<li><strong>DMA / MTE</strong>：在 global memory 与 UB（Unified Buffer）之间搬运连续数据；</li>
+<li><strong>scalar 单元</strong>：处理标量控制流；</li>
+<li><strong>UB</strong>：片上缓冲区，容量有限，tile 太大时需要多缓冲或分块。</li>
+</ul>
+<p><img alt="Ascend 上 Triton tile 的两条降级路径：结构化访问走 SIMD，间接访问走 SIMT" height="400" loading="lazy" src="../assets/diagrams/17-ascend-paths.svg" width="760" /></p>
+<p>两条路径的分工：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SIMD 路由</th>
+<th>SIMT 模板</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>适合</td>
+<td>连续、结构化访问</td>
+<td>gather/scatter、运行时索引</td>
+</tr>
+<tr>
+<td>数据搬运</td>
+<td>DMA / MTE 整块搬运</td>
+<td>逐 lane 计算地址</td>
+</tr>
+<tr>
+<td>计算</td>
+<td>向量指令</td>
+<td>逐 lane 模板 / 间接指令</td>
+</tr>
+<tr>
+<td>主要代价</td>
+<td>select、UB 压力、对齐约束</td>
+<td>地址计算、访存不连续</td>
+</tr>
+</tbody>
+</table>
+<p>它们不是“哪个更先进”，而是适配不同的访问形态。</p>
+<hr />
+<h2 id="6-mask">6. mask 的形状为什么能决定路径<a class="headerlink" href="#6-mask" title="Permanent link">&para;</a></h2>
+<h3 id="61-axis-discrete-mask">6.1 axis-discrete：沿某条轴恒定的 mask<a class="headerlink" href="#61-axis-discrete-mask" title="Permanent link">&para;</a></h3>
+<p>看一个形状为 <code>[BT, BD]</code> 的 tile，连续轴是第 2 维（<code>D</code>）：</p>
+<p><img alt="axis-discrete mask 与逐 lane mask 的区别：前者沿 D 轴恒定，后者逐 lane 变化" height="340" loading="lazy" src="../assets/diagrams/18-axis-discrete.svg" width="760" /></p>
+<ul>
+<li>左边：<code>mask = valid[:, None]</code>，每一行内所有列共享同一个谓词，沿 D 轴恒定；</li>
+<li>右边：<code>mask = (idx[:, None] &gt;= 0) &amp; (col[None, :] &lt; L)</code>，每列谓词不同，逐 lane 变化。</li>
+</ul>
+<p>如果 mask 沿连续轴恒定，就可以用“整行向量 load + select”表达，仍然有机会走 SIMD；如果逐 lane 不同，就只能落到 SIMT/indirect。</p>
+<h3 id="62-rpq">6.2 记号：R、p、q<a class="headerlink" href="#62-rpq" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+<th>取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R</code></td>
+<td>tile 维数</td>
+<td>2、3、4</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>连续轴（stride=1）所在位置</td>
+<td><code>0 … R-1</code></td>
+</tr>
+<tr>
+<td><code>q</code></td>
+<td>规则轴（固定步长）个数，<strong>包含连续轴</strong></td>
+<td><code>1 … R</code></td>
+</tr>
+<tr>
+<td><code>R - q</code></td>
+<td>gather 轴个数</td>
+<td><code>0 … R-1</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>R=3、p=2</code>（连续轴是最后一维）时：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>q=1        G G R   （两个 gather 轴）
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>q=2 近端   G R R   （规则轴紧邻连续轴）
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>q=2 远端   R G R   （gather 轴紧邻连续轴）
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>q=3        R R R   （无 gather）
+</code></pre></div>
+<h3 id="63">6.3 判据和路由是两件事<a class="headerlink" href="#63" title="Permanent link">&para;</a></h3>
+<p>这是最容易误解的地方：</p>
+<ul>
+<li><strong>判据（predicate）</strong>：这个 masked 访问是不是 axis-discrete？决定要不要打 <code>AxisDiscreteMask</code>；</li>
+<li><strong>路由（routing）</strong>：打了标签之后，最终走 SIMD 还是 SIMT？还取决于指针是否所有轴都 structured、<code>discreteSize</code> 与 <code>continuousSize</code> 的大小、Unstructure 改写是否支持该形态、UB / tile / 对齐等资源约束。</li>
+</ul>
+<p><img alt="从 mask 到路由的决策链：先判断是否 axis-discrete，再看 pointer 结构、尺寸和改写支持" height="460" loading="lazy" src="../assets/diagrams/19-mask-routing.svg" width="760" /></p>
+<p>所以会出现“打上了 <code>AxisDiscreteMask</code>，但因为多个 gather 轴，最终仍走 SIMT”的情况。<strong>打标签不等于走 SIMD。</strong></p>
+<h3 id="64-bound-mask">6.4 和 bound mask 的区别<a class="headerlink" href="#64-bound-mask" title="Permanent link">&para;</a></h3>
+<ul>
+<li>bound mask（<code>offset &lt; N</code>，N 是标量）是连续 mask；</li>
+<li>axis-discrete 关心的是“数据相关部分沿某轴恒定”；</li>
+<li>两者可以组合，但不等价。</li>
+</ul>
+<hr />
+<h2 id="7-simd-simt">7. 性能直觉：什么时候 SIMD 快，什么时候 SIMT 快<a class="headerlink" href="#7-simd-simt" title="Permanent link">&para;</a></h2>
+<h3 id="71-simd">7.1 SIMD 的收益与代价<a class="headerlink" href="#71-simd" title="Permanent link">&para;</a></h3>
+<p>收益：</p>
+<ul>
+<li>连续访问可以用 DMA / 向量指令，搬数效率高；</li>
+<li>一条指令处理多个元素，指令开销低；</li>
+<li>masked 访问可以退化成“整块 load + select + 整块 store”。</li>
+</ul>
+<p>代价：</p>
+<ul>
+<li>额外的 <code>select</code> 和临时寄存器；</li>
+<li>整块 load 会增加 UB 压力，大 tile 可能放不下；</li>
+<li>小 shape 下固定开销（DMA、编译、启动）占比高；</li>
+<li>对齐和连续性要求高，转置布局可能让 DMA 效率变差。</li>
+</ul>
+<h3 id="72-simt">7.2 SIMT 的收益与代价<a class="headerlink" href="#72-simt" title="Permanent link">&para;</a></h3>
+<p>收益：</p>
+<ul>
+<li>天然支持 gather/scatter，地址可以由运行时数据决定；</li>
+<li>mask=0 的 lane 直接跳过，不需要整块 load；</li>
+<li>对不规则稀疏访问更自然。</li>
+</ul>
+<p>代价：</p>
+<ul>
+<li>每 lane 计算地址，指令开销高；</li>
+<li>访存不连续，带宽利用率低；</li>
+<li>逐 lane 模板在大 tile 上也可能更早撞到 UB 上限。</li>
+</ul>
+<h3 id="73">7.3 实践里常见的几种现象<a class="headerlink" href="#73" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小 shape 下 SIMD 反而更慢</td>
+<td>固定开销占主导，DMA 收益还没出来</td>
+</tr>
+<tr>
+<td>大 shape 连续访问 SIMD 更快</td>
+<td>整块搬运摊薄了固定开销</td>
+</tr>
+<tr>
+<td>gather 指针多、规则轴少</td>
+<td>更适合 SIMT 的间接快速路径</td>
+</tr>
+<tr>
+<td>转置布局（连续轴在最外层）</td>
+<td>DMA 效率差，SIMD 优势变小</td>
+</tr>
+<tr>
+<td>多 program 写同一块带锁</td>
+<td>锁开销可能压过 SIMD 收益</td>
+</tr>
+<tr>
+<td>大 tile 下 SIMT 先 UB overflow</td>
+<td>SIMD 的 DMA 路径更省 UB，SIMT 逐 lane 模板开销更大</td>
+</tr>
+</tbody>
+</table>
+<p>结论：不要只看“SIMD 还是 SIMT”这个标签，要看 shape、连续性、稀疏度、UB 和同步开销，最后以实测为准。</p>
+<hr />
+<h2 id="8">8. 常见误解<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>“SIMD = CPU，SIMT = GPU”</strong>：GPU 是 SIMT，CPU 的 AVX 是 SIMD；Ascend 两者都有对应的 lowering。</li>
+<li><strong>“SIMT = 多线程 = 多核”</strong>：SIMT 是一种执行模型；一个 warp 通常在一个 SM 上执行，多个 warp 用来隐藏延迟，不等于多核并行。</li>
+<li><strong>“masked load 一定不会访问 mask=0 的地址”</strong>：不同向量 ISA 的保证不同，所以安全改写里要用 <code>contMask</code> 做受保护的访问。</li>
+<li><strong>“打上 AxisDiscreteMask 就一定走 SIMD”</strong>：还要看 <code>isStructured()</code>、sizes、改写支持和资源约束。</li>
+<li><strong>“SIMD 一定比 SIMT 快”</strong>：小 shape、转置布局、大 tile、多 program 重叠都可能让 SIMD 更慢。</li>
+<li><strong>“mask 就是分支”</strong>：SIMD 里通常是 <code>select</code>（两边都算）；SIMT 里才可能变成分支串行化。</li>
+<li><strong>“axis-discrete 就是 bound mask”</strong>：bound mask 是连续 mask；axis-discrete 看的是数据相关部分是否沿某轴恒定。</li>
+</ol>
+<hr />
+<h2 id="9">9. 自测<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<ol>
+<li>SIMD 和 SIMT 的 mask 分别表示什么？为什么说它们不是同一个东西？</li>
+<li>源码里的 <code>if/else</code> 在 SIMD 和 SIMT 上分别会变成什么？</li>
+<li>为什么 <code>tl.store(p, v, mask=discMask)</code> 在 SIMD 路径上可能需要改成 RMW？</li>
+<li>Triton 的 tile 模型为什么不等于 SIMD，也不等于 SIMT？</li>
+<li>Ascend 上哪类访问更容易走 SIMD，哪类更容易走 SIMT？</li>
+<li>一个 mask 被判定为 axis-discrete，为什么最后还可能走 SIMT？</li>
+<li>小 shape、gather 指针、转置布局、多 program 带锁，分别更可能偏哪条路？</li>
+</ol>
+<hr />
+<h2 id="10">10. 术语表<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lane</td>
+<td>SIMD 里一个向量元素槽</td>
+</tr>
+<tr>
+<td>warp / wavefront</td>
+<td>SIMT 里一组锁步执行的线程（NVIDIA 32 / AMD 64）</td>
+</tr>
+<tr>
+<td>active mask</td>
+<td>SIMT 里标记哪些线程当前活跃</td>
+</tr>
+<tr>
+<td>mask register</td>
+<td>SIMD 里控制哪些 lane 生效</td>
+</tr>
+<tr>
+<td>divergence</td>
+<td>SIMT 里线程控制流不一致，导致分支路径串行</td>
+</tr>
+<tr>
+<td>coalescing</td>
+<td>SIMT 里相邻线程访问相邻地址，合并成更少的内存事务</td>
+</tr>
+<tr>
+<td>gather / scatter</td>
+<td>按运行时索引读/写，地址无固定步长</td>
+</tr>
+<tr>
+<td>structured</td>
+<td>某一维的偏移是固定步长（<code>AxisInfo::structured</code>）</td>
+</tr>
+<tr>
+<td>unstructured</td>
+<td>某一维的偏移来自运行时索引（<code>AxisInfo::unstructured</code>）</td>
+</tr>
+<tr>
+<td>indirect load/store</td>
+<td>逐 lane 的间接访问 lowering（<code>triton_indirect_*</code>）</td>
+</tr>
+<tr>
+<td>UB</td>
+<td>Unified Buffer，Ascend 上的片上缓冲区</td>
+</tr>
+<tr>
+<td>DMA / MTE</td>
+<td>在 global memory 与 UB 之间搬数据的引擎</td>
+</tr>
+<tr>
+<td>RMW</td>
+<td>Read-Modify-Write，atomic / masked store 的常见语义</td>
+</tr>
+<tr>
+<td>contMask / discMask</td>
+<td><code>decomposeAndMask</code> 拆出的连续部分 / 离散部分</td>
+</tr>
+<tr>
+<td>R / p / q</td>
+<td>tile 维数 / 连续轴位置 / 规则轴个数</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11">11. 下一步<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
+<ul>
+<li>想知道这些 IR 具体长什么样、怎么 dump 和读：接着读<a href="../triton-ir/">《读懂 Triton IR：从 TTIR 到 TTAdapter》</a>。</li>
+<li>想先补 Triton 的块思维和编译链路：回看<a href="../operator-compilation-triton-ascend/">《算子编译入门》</a>。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../operator-compilation-triton-ascend/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 算子编译入门">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                算子编译入门
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../triton-ir/" class="md-footer__link md-footer__link--next" aria-label="下一页: 读懂 Triton IR">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                读懂 Triton IR
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Wallace · AI Expedition
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.instant", "content.code.copy", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1979 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="关于我对 AI 的探索记录">
+      
+      
+        <meta name="author" content="Wallace">
+      
+      
+        <link rel="canonical" href="https://wallacezl.github.io/ai-expedition/operator-compilation-triton-ascend/">
+      
+      
+        <link rel="prev" href="../distributed-parallelism/">
+      
+      
+        <link rel="next" href="../simd-simt/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>算子编译入门 - AI Expedition</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <meta name="theme-color" content="#061821">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/plex-sans-400.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/plex-sans-600.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/plex-mono-400.woff2">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#triton-triton-ascend" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="AI Expedition" class="md-header__button md-logo" aria-label="AI Expedition" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AI Expedition
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              算子编译入门
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到深色"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到浅色"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../archive/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  全部文章
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../distributed-parallelism/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分布式与并行
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+    
+  
+  系统与编译
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../about/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  关于
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="AI Expedition" class="md-nav__button md-logo" aria-label="AI Expedition" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    AI Expedition
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../archive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    全部文章
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分布式与并行
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    分布式与并行
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distributed-parallelism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分布式并行入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统与编译
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    系统与编译
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算子编译入门
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算子编译入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. 先把地图画出来
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 算子编译入门
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-triton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Triton 原理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-triton-ascend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Triton-Ascend 技术路线
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 怎么读、怎么定位
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 速查表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 自测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 术语表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 下一步
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simd-simt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIMD 与 SIMT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../triton-ir/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    读懂 Triton IR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tilelang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TileLang
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../triton-distributed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triton-distributed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. 先把地图画出来
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 算子编译入门
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-triton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Triton 原理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-triton-ascend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Triton-Ascend 技术路线
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 怎么读、怎么定位
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 速查表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 自测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 术语表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 下一步
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="triton-triton-ascend">算子编译入门：从 Triton 原理到 Triton-Ascend 技术路线<a class="headerlink" href="#triton-triton-ascend" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>读者</strong>：会写 PyTorch 或单卡 Triton，想搞清楚一个算子是怎么变成 NPU 指令的。</p>
+<p><strong>读完你能</strong>：说清算子库和编译器的分工、Triton 的块思维与编译旅程、triton-ascend 的 <code>ttir</code>、<code>ttadapter</code>、<code>npubin</code> 三个阶段、Pass 分层和 A2/A3 与 A5/A6 的差异，并能自己 dump IR 定位问题。</p>
+<p><strong>前置</strong>：矩阵乘法、Python。不需要编译器背景。</p>
+<p><strong>基线</strong>：triton-ascend 3.6.0，2026-12。文中的文件路径和行号以这个版本为准，升级后先核对阶段名和目录。</p>
+</blockquote>
+<hr />
+<h2 id="0">0. 先把地图画出来<a class="headerlink" href="#0" title="Permanent link">&para;</a></h2>
+<h3 id="01">0.1 一个算子怎么跑起来<a class="headerlink" href="#01" title="Permanent link">&para;</a></h3>
+<p>模型拆开，是一串计算单元：矩阵乘、Attention、LayerNorm、激活、MoE 路由、KV cache 读写。每个单元就是一个 kernel（算子）。</p>
+<p>kernel 是写给人看的代码，NPU 不认识。要跑起来，必须先翻译成硬件指令。翻译有三条路，本文主要讲第三条：编译器路线。</p>
+<h3 id="02">0.2 三条路<a class="headerlink" href="#02" title="Permanent link">&para;</a></h3>
+<p><img alt="一个算子的三条路：算子库、手写底层、编译器" height="360" loading="lazy" src="../assets/diagrams/09-three-paths.svg" width="760" /></p>
+<p>真实模型里两条路混着走：GEMM、卷积、基础归一化走算子库；新 Attention、MoE、量化、KV cache 走 Triton 编译。所以“哪些算子走库、哪些走编译”不是概念问题，是工作边界：库覆盖的不用管，库没有的才是编译器和适配团队的主场。</p>
+<h3 id="03">0.3 编译器不只是“翻译”<a class="headerlink" href="#03" title="Permanent link">&para;</a></h3>
+<p>把 <code>y = x + 1</code> 翻成机器码很简单；真正难的是下面四件事：</p>
+<ol>
+<li><strong>解析</strong>：把源码变成编译器能处理的中间表示（IR）。</li>
+<li><strong>变换</strong>：在 IR 上做优化、降级，把高层语义拆成硬件能执行的形状。</li>
+<li><strong>调度与分配</strong>：决定哪些块并行、数据放哪、寄存器/缓冲区怎么分。</li>
+<li><strong>生成</strong>：输出目标硬件的二进制。</li>
+</ol>
+<p>Triton 的价值主要在第 2、3 步：你只描述“怎么分块”，并行和调度交给编译器。</p>
+<h3 id="04">0.4 本文路线<a class="headerlink" href="#04" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>算子编译入门（为什么需要编译器）
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>        ↓
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Triton 原理（怎么写、怎么编译）
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        ↓
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Triton-Ascend 技术路线（后端怎么接、IR 怎么降、代际怎么分）
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        ↓
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>读 IR 与定位（出问题先看哪一层）
+</code></pre></div>
+<hr />
+<h2 id="1">1. 算子编译入门<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11-kernel">1.1 kernel 是计算的最小单位<a class="headerlink" href="#11-kernel" title="Permanent link">&para;</a></h3>
+<p>一个 LLM 推理请求，拆到硬件上，是几百上千个 kernel 依次执行。以最常见的矩阵乘为例：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>y = W · x + b
+</code></pre></div>
+<p>这是一个 kernel。Attention 里的 QK^T、softmax、PV 是三个 kernel；LayerNorm、GeLU、MoE 的 dispatch/combine 也各是 kernel。</p>
+<p>每个 kernel 都有三个属性：</p>
+<ul>
+<li><strong>计算形状</strong>：矩阵乘、逐元素、归约、扫描；</li>
+<li><strong>数据布局</strong>：连续、跨步、离散索引；</li>
+<li><strong>并行方式</strong>：按行切、按列切、按 tile 切。</li>
+</ul>
+<p>编译器的任务，就是根据这三件事生成合适的指令序列。</p>
+<h3 id="12">1.2 算子库：预制的招牌菜<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<p>CANN 算子库里存的是一批人工调优、预编译好的算子：GEMM、卷积、归一化、基础 Attention、激活函数。</p>
+<p>特点很明确：</p>
+<ul>
+<li>打开就能用，性能通常最好；</li>
+<li>稳定，经过大量模型验证；</li>
+<li>覆盖有限，新结构、新融合、新精度组合经常没有。</li>
+</ul>
+<h3 id="13">1.3 编译器：按源码现做<a class="headerlink" href="#13" title="Permanent link">&para;</a></h3>
+<p>Triton 走的是另一条路：用户写 tile 级代码，编译器现场翻译成目标硬件指令。</p>
+<ul>
+<li>覆盖不受算子库限制，只要有源码就能试；</li>
+<li>性能取决于编译器的降级和调度质量，通常不如手工调优的库；</li>
+<li>有编译时间，首次运行要等。</li>
+</ul>
+<p>Triton 不是唯一选择。TileLang 也在这条路上，主打更激进的 tiling 和性能上限；区别是 Triton 生态更大，PyTorch、torch.compile、vLLM 都在用。对昇腾适配来说，主线是 Triton。</p>
+<h3 id="14-ir">1.4 为什么编译器能通用：IR 和逐层下降<a class="headerlink" href="#14-ir" title="Permanent link">&para;</a></h3>
+<p>如果每支持一种语言、一种硬件都写一个完整编译器，工作量是 N×M。编译器行业的做法是引入中间表示（IR），把问题拆成 N+M：</p>
+<p><img alt="IR 把 N×M 变成 N+M" height="360" loading="lazy" src="../assets/diagrams/10-ir-hub.svg" width="760" /></p>
+<p>IR 有三个好处：</p>
+<ul>
+<li>前端不用关心硬件，后端不用关心语言；</li>
+<li>优化只写一遍，所有语言和硬件共享；</li>
+<li>每一层 IR 可以单独 dump、单独测试。</li>
+</ul>
+<p>LLVM 是这套思路最成功的实现。MLIR 把它再往前推了一步：允许定义多层方言（dialect），在高层做贴近算法的优化，再一层层往下降。Triton 的编译器就建在 MLIR 上。</p>
+<h3 id="15-ir">1.5 三段式与 IR 的形态<a class="headerlink" href="#15-ir" title="Permanent link">&para;</a></h3>
+<p>一个典型编译器分三段：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>输入</th>
+<th>输出</th>
+<th>主要工作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前端</td>
+<td>源码</td>
+<td>高层 IR</td>
+<td>解析、类型检查、语义 lowering</td>
+</tr>
+<tr>
+<td>中端</td>
+<td>高层 IR</td>
+<td>优化后 IR</td>
+<td>常量折叠、内联、循环优化、死代码消除</td>
+</tr>
+<tr>
+<td>后端</td>
+<td>优化后 IR</td>
+<td>机器码</td>
+<td>指令选择、寄存器分配、调度</td>
+</tr>
+</tbody>
+</table>
+<p>IR 可以以三种形态存在：编译器内存里的对象、可读的文本（<code>.mlir</code>、<code>.ll</code>）、二进制（<code>.mlirbc</code>、<code>.bc</code>）。调试时我们看文本，运行时用二进制。</p>
+<p>IR 的两个基础约定，读 Triton IR 时天天遇到：</p>
+<ul>
+<li><strong>SSA</strong>：每个值只赋值一次，改写就生成新名字（<code>%x</code>、<code>%x_1</code>、<code>%x_2</code>）；</li>
+<li><strong>方言</strong>：操作带前缀，<code>tt.</code> 是 Triton，<code>arith.</code> 是算术，<code>linalg.</code> 是线性代数，<code>memref.</code> 是缓冲区。</li>
+</ul>
+<h3 id="16">1.6 一个算子该走哪条路<a class="headerlink" href="#16" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算子库有，性能满足</td>
+<td>算子库</td>
+</tr>
+<tr>
+<td>算子库没有，或需要融合</td>
+<td>编译器</td>
+</tr>
+<tr>
+<td>两边都有</td>
+<td>比性能和稳定性，定规则，避免重复投入</td>
+</tr>
+</tbody>
+</table>
+<p>判断“需不需要编译”只是第一步。真正难的是：编译出来的 kernel 对不对、快不快、在哪个代际上能跑。这就是后面 Triton 和 triton-ascend 要回答的问题。</p>
+<hr />
+<h2 id="2-triton">2. Triton 原理<a class="headerlink" href="#2-triton" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 一句话：写怎么分块，不写怎么并行<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<p>Triton 的编程模型是 <strong>tile（块）级</strong>，不是线程级。</p>
+<p>你负责三件事：</p>
+<ol>
+<li>把数据切成块；</li>
+<li>声明每块读什么、写什么；</li>
+<li>处理边界。</li>
+</ol>
+<p>编译器负责：块怎么映射到硬件、循环怎么展开、数据怎么搬、寄存器怎么分。</p>
+<h3 id="22">2.2 块思维<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p>一个处理 1024 个元素的 kernel，不会让一个线程算 1024 次，而是切成 4 块、每块 256 个，开 4 个“工人”并行。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nd">@triton</span><span class="o">.</span><span class="n">jit</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">add_kernel</span><span class="p">(</span><span class="n">x_ptr</span><span class="p">,</span> <span class="n">y_ptr</span><span class="p">,</span> <span class="n">out_ptr</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">BLOCK</span><span class="p">:</span> <span class="n">tl</span><span class="o">.</span><span class="n">constexpr</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">pid</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">program_id</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>                       <span class="c1"># 我是第几号工人</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">offsets</span> <span class="o">=</span> <span class="n">pid</span> <span class="o">*</span> <span class="n">BLOCK</span> <span class="o">+</span> <span class="n">tl</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">BLOCK</span><span class="p">)</span>  <span class="c1"># 我负责哪一段下标</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">mask</span> <span class="o">=</span> <span class="n">offsets</span> <span class="o">&lt;</span> <span class="n">n</span>                           <span class="c1"># 别越界</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">x_ptr</span> <span class="o">+</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">y</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">y_ptr</span> <span class="o">+</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">tl</span><span class="o">.</span><span class="n">store</span><span class="p">(</span><span class="n">out_ptr</span> <span class="o">+</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">add_kernel</span><span class="p">[(</span><span class="n">triton</span><span class="o">.</span><span class="n">cdiv</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">256</span><span class="p">),)](</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">BLOCK</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
+</code></pre></div>
+<p><img alt="1024 个元素切成 4 块，n=1000 时最后一块用 mask 屏蔽越界" height="360" loading="lazy" src="../assets/diagrams/11-triton-tiles.svg" width="760" /></p>
+<p><code>BLOCK</code> 是最重要的性能旋钮之一：太小，调度和搬运开销占比高；太大，片上缓冲区放不下，或者尾部浪费多。</p>
+<h3 id="23">2.3 原语：块级读写与计算<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>原语</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tl.program_id(axis)</code></td>
+<td>取当前 program 编号</td>
+</tr>
+<tr>
+<td><code>tl.arange(start, end)</code></td>
+<td>生成块内下标向量</td>
+</tr>
+<tr>
+<td><code>tl.load(ptr, mask, other)</code></td>
+<td>从内存读一整块</td>
+</tr>
+<tr>
+<td><code>tl.store(ptr, value, mask)</code></td>
+<td>写一整块回内存</td>
+</tr>
+<tr>
+<td><code>tl.dot(a, b)</code></td>
+<td>块级矩阵乘</td>
+</tr>
+</tbody>
+</table>
+<p>关键点：这些操作都是<strong>整块</strong>语义。<code>tl.load</code> 读的是一整个 tensor 块，不是单个元素；<code>tl.dot</code> 算的是一整个 tile 的矩阵乘。编译器负责把块拆成硬件能执行的指令。</p>
+<h3 id="24-mask">2.4 没有显式循环，mask 管边界<a class="headerlink" href="#24-mask" title="Permanent link">&para;</a></h3>
+<p>Triton kernel 里通常看不到“每个元素循环一次”的写法。块内元素由编译器并行处理；跨块由 <code>program_id</code> 和 grid 负责。</p>
+<p>边界靠 mask：</p>
+<ul>
+<li><code>n = 1000</code>、<code>BLOCK = 256</code> 时，最后一块只有 232 个有效元素；</li>
+<li><code>mask</code> 让 <code>tl.load</code> 不读越界地址，<code>tl.store</code> 不写越界地址；</li>
+<li>mask 还会影响后端的访存路径：连续 mask 和离散 mask，降级方式完全不同。</li>
+</ul>
+<h3 id="25-tritonjit">2.5 <code>@triton.jit</code> 不编译<a class="headerlink" href="#25-tritonjit" title="Permanent link">&para;</a></h3>
+<p><code>@triton.jit</code> 只是把函数包成 <code>JITFunction</code>，登记参数名、源码 hash、全局变量依赖。第一次 <code>kernel[grid](...)</code> 才真正编译。</p>
+<p>一次 launch 的前半程：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>取 device / stream
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  ↓
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>binder 绑定参数，做 specialization
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  ↓
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>算 cache key
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  ↓
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>JIT 缓存命中？ → 直接 launch
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  ↓ 未命中
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>ASTSource → ast_to_ttir → 编译
+</code></pre></div>
+<p>specialization 最常见的是指针对齐：<code>data_ptr % 16 == 0</code> 时打上 <code>D</code> 标记，IR 里变成 <code>tt.divisibility = 16</code>。这会影响编译器能不能用向量化访存，也会进 cache key。</p>
+<p>所以“我只改了一个参数，为什么全部重编”通常不是 bug，而是 specialization 或编译选项变了。</p>
+<h3 id="26">2.6 编译旅程<a class="headerlink" href="#26" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Python AST
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>   ↓ ast_to_ttir（CodeGenerator + semantic）
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>TTIR（Triton 方言，和硬件无关）
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>   ↓ 后端
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>目标硬件指令
+</code></pre></div>
+<p>前端只做一件事：把 Python 语法翻译成 TTIR。<code>tl.load</code>、<code>tl.store</code>、<code>tl.dot</code> 的语义定义在 <code>python/triton/language/semantic.py</code>。如果某个语言 API 的行为不对，第一现场是这里，不是后端 pass。</p>
+<h3 id="27-ttir">2.7 TTIR 长什么样<a class="headerlink" href="#27-ttir" title="Permanent link">&para;</a></h3>
+<p>一个简化后的 vector-add TTIR：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>module {
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  tt.func public @add_kernel(
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>      %x_ptr: !tt.ptr&lt;f32&gt;, %y_ptr: !tt.ptr&lt;f32&gt;, %out_ptr: !tt.ptr&lt;f32&gt;,
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>      %n: i32 {tt.divisibility = 16 : i32}) {
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    %pid = tt.get_program_id x : i32
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    %c0 = arith.constant 0 : i32
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    %block = arith.constant 256 : i32
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    %off = arith.muli %pid, %block : i32
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    %range = tt.make_range {start = 0 : i32, end = 256 : i32} : tensor&lt;256xi32&gt;
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    %offs = tt.splat %off : i32 -&gt; tensor&lt;256xi32&gt;
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    %idx = arith.addi %offs, %range : tensor&lt;256xi32&gt;
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    %mask = arith.cmpi slt, %idx, %n : tensor&lt;256xi1&gt;
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    %x = tt.load %x_ptrs, %mask : tensor&lt;256x!tt.ptr&lt;f32&gt;&gt;
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    %y = tt.load %y_ptrs, %mask : tensor&lt;256x!tt.ptr&lt;f32&gt;&gt;
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    %sum = arith.addf %x, %y : tensor&lt;256xf32&gt;
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>    tt.store %out_ptrs, %sum, %mask : tensor&lt;256x!tt.ptr&lt;f32&gt;&gt;
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    tt.return
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>  }
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>}
+</code></pre></div>
+<p>读法：</p>
+<ul>
+<li><code>tt.get_program_id</code> 对应 <code>tl.program_id</code>；</li>
+<li><code>tt.make_range</code> 对应 <code>tl.arange</code>；</li>
+<li><code>tt.load/tt.store</code> 的指针是 <code>tensor&lt;...x!tt.ptr&lt;f32&gt;&gt;</code>，不是单个指针；</li>
+<li><code>tt.divisibility = 16</code> 来自 specialization；</li>
+<li><code>loc(...)</code> 会标出这行 IR 对应源码的哪一行，是定位的第一工具。</li>
+</ul>
+<h3 id="28-triton">2.8 Triton 的后端分叉<a class="headerlink" href="#28-triton" title="Permanent link">&para;</a></h3>
+<p>Triton 前半段（AST → TTIR）与硬件无关；后半段开始分叉：</p>
+<p><img alt="Triton 编译旅程：前半段共享 TTIR，后半段分叉到 NVIDIA 和 Ascend" height="470" loading="lazy" src="../assets/diagrams/12-triton-backend-fork.svg" width="760" /></p>
+<p>NVIDIA 用 TTGIR 表达线程块、warp、shared memory 的布局；昇腾没有这一套，改用 TTAdapter：先 bufferize，把指针张量变成 <code>memref</code>，显式分配片上缓冲区，再交给 BishengIR。</p>
+<p>这就是 triton-ascend 真正的起点：接住 TTIR，换一条后半程，而不是重写一个 Triton。</p>
+<hr />
+<h2 id="3-triton-ascend">3. Triton-Ascend 技术路线<a class="headerlink" href="#3-triton-ascend" title="Permanent link">&para;</a></h2>
+<h3 id="31-fork-patch">3.1 定位：fork + 后端 + patch<a class="headerlink" href="#31-fork-patch" title="Permanent link">&para;</a></h3>
+<p>triton-ascend 不是一个独立编译器，结构是：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>上游 triton-lang/triton
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  + third_party/ascend/（完整后端）
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  + 少量 patch（必须改 core 的地方）
+</code></pre></div>
+<p>三条设计原则：</p>
+<ol>
+<li><strong>归属</strong>：与硬件无关的留在 core；与 Ascend 强相关的放 <code>third_party/ascend/</code>。</li>
+<li><strong>非侵入</strong>：默认不改 <code>python/</code>、<code>include/</code>、<code>lib/</code>；必须改的沉淀成 <code>.patch</code>，构建时 <code>git apply</code>。</li>
+<li><strong>可上游</strong>：通用改进优先贡献上游，减少本地 patch 存量，否则每次升级都要解冲突。</li>
+</ol>
+<p>判断一个改动该放哪，就问一句：<strong>这段逻辑和 Ascend 有关吗？</strong> 有关放后端，无关争取上游。</p>
+<h3 id="32">3.2 仓库地图<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<p>以 3.6.0 为基线，全仓约 3700 个文件，<code>third_party/ascend/</code> 约 1800 个，接近一半。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>归属</th>
+<th>放什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python/triton/</code></td>
+<td>core</td>
+<td>语言、JIT、runtime、cache、编译驱动</td>
+</tr>
+<tr>
+<td><code>include/triton/</code>、<code>lib/Dialect/</code></td>
+<td>core</td>
+<td>Dialect、Conversion、Analysis</td>
+</tr>
+<tr>
+<td><code>third_party/nvidia/</code>、<code>amd/</code></td>
+<td>上游后端</td>
+<td>其他硬件后端，不要照抄</td>
+</tr>
+<tr>
+<td><code>third_party/ascend/backend/</code></td>
+<td>本后端</td>
+<td><code>compiler.py</code>、<code>driver.py</code>、<code>launcher.py</code>、代际表</td>
+</tr>
+<tr>
+<td><code>third_party/ascend/lib/</code></td>
+<td>本后端</td>
+<td>各 Pass 实现</td>
+</tr>
+<tr>
+<td><code>third_party/ascend/language/</code></td>
+<td>本后端</td>
+<td><code>extra.cann</code>、<code>extra.tla</code>、高层 kernel</td>
+</tr>
+<tr>
+<td><code>third_party/ascend/AscendNPU-IR/</code></td>
+<td>本后端</td>
+<td>下游 IR / BishengIR 适配</td>
+</tr>
+<tr>
+<td><code>third_party/ascend/patch/</code></td>
+<td>本后端</td>
+<td>对 core / LLVM / proton 的补丁</td>
+</tr>
+</tbody>
+</table>
+<p>安装后路径会变：</p>
+<table>
+<thead>
+<tr>
+<th>源码</th>
+<th>import 路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>third_party/ascend/backend/</code></td>
+<td><code>triton.backends.ascend</code></td>
+</tr>
+<tr>
+<td><code>third_party/ascend/language/cann/</code></td>
+<td><code>triton.language.extra.cann</code></td>
+</tr>
+<tr>
+<td><code>third_party/ascend/language/tla/</code></td>
+<td><code>triton.language.extra.tla</code></td>
+</tr>
+</tbody>
+</table>
+<p>排障时不要改 site-packages，改源树。</p>
+<h3 id="33">3.3 全链路：七个节点<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<p><img alt="从 kernel 到 AI Core 的七个节点" height="600" loading="lazy" src="../assets/diagrams/13-ascend-chain.svg" width="760" /></p>
+<p>记忆锚点只有三个：<strong>ttir（方言）→ ttadapter（Linalg 文本）→ npubin（二进制）</strong>。缓存目录里的文件后缀就是阶段名。</p>
+<h3 id="34">3.4 三个阶段<a class="headerlink" href="#34" title="Permanent link">&para;</a></h3>
+<p><code>AscendBackend.add_stages()</code> 决定阶段链：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>条件</th>
+<th>阶段链</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规</td>
+<td>默认</td>
+<td><code>ttir → ttadapter → npubin</code></td>
+</tr>
+<tr>
+<td>TLA 前端</td>
+<td><code>enable_tla_mode</code></td>
+<td><code>ttir → ttadapter → npubin</code>（专用前端）</td>
+</tr>
+<tr>
+<td>纯 SIMT</td>
+<td><code>compile_mode="simt_only"</code>，仅 A5/A6</td>
+<td><code>ttir → npubin</code>（跳过 Linalg）</td>
+</tr>
+</tbody>
+</table>
+<p>三个阶段的产物：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>输入</th>
+<th>输出</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ttir</code></td>
+<td>AST 生成的 TTIR</td>
+<td>优化后的 TTIR</td>
+<td>通用优化 + Ascend 图优化 + BlockBatching</td>
+</tr>
+<tr>
+<td><code>ttadapter</code></td>
+<td>TTIR</td>
+<td>Linalg + memref + scf 文本</td>
+<td>结构化、离散访存、降级到 Linalg</td>
+</tr>
+<tr>
+<td><code>npubin</code></td>
+<td>TTAdapter 文本</td>
+<td><code>kernel.o</code> / <code>npubin</code></td>
+<td>调 <code>bishengir-compile</code> 生成设备二进制</td>
+</tr>
+</tbody>
+</table>
+<p>阶段是<strong>有序字典</strong>，顺序就是执行顺序；阶段之间只通过 metadata 通信，每个阶段的产物都会落缓存。</p>
+<h3 id="35-ttir">3.5 阶段一：TTIR 优化<a class="headerlink" href="#35-ttir" title="Permanent link">&para;</a></h3>
+<p><code>make_ttir()</code> 先跑上游通用 pass：内联、常量折叠、canonicalize、CSE、LICM、死代码消除、循环展开。这些与 CUDA / AMD 共用。</p>
+<p>然后跑 Ascend 自己的两类优化：</p>
+<ul>
+<li><strong>graph-optimize</strong>：TTIR 图级规则，约 20 条，比如行合并、连续块成形、取模转 mask、转置重排、对角 mask 消除、原子锁消除。开关是 <code>enable_graph_optimize</code>。</li>
+<li><strong>BlockBatching</strong>：按 lane 做批处理重写，失败会回退到普通编译。开关是 <code>block_batching_factor</code>。</li>
+</ul>
+<p>这一层是性能主战场，也是最容易引入正确性 bug 的地方。改图优化规则，必须配 lit 用例和数值回归。</p>
+<p>判错的第一原则：<strong>如果问题在 TTIR 就已经错了（前端语义、常量折叠），后面怎么改 Ascend pass 都没用。</strong> 先 dump <code>ttir</code> 确认。</p>
+<h3 id="36-ttadapter">3.6 阶段二：TTAdapter<a class="headerlink" href="#36-ttadapter" title="Permanent link">&para;</a></h3>
+<p>这是 triton-ascend 和上游最大的分叉点。</p>
+<p>NVIDIA 用 TTGIR 表达线程布局；昇腾没有 CUDA 那套 warp/shared memory 模型，所以先做 bufferize：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>%tile = memref.alloc() : memref&lt;4x16xbf16&gt;      // 分配 UB 缓冲区
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>memref.copy %src, %tile : ...                   // 全局内存 → UB
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>%t = bufferization.to_tensor %tile ...          // 转回 tensor 计算
+</code></pre></div>
+<p>到这一层，IR 已经能看出硬件资源：<code>memref.alloc</code> 是片上 UB，<code>memref.copy</code> 是显式搬运。性能问题（多余 copy、对齐）大多在这一层附近。</p>
+<p>TTAdapter 之前的 Pass 分七层：</p>
+<p><img alt="TTAdapter 之前的七层 Pass" height="460" loading="lazy" src="../assets/diagrams/14-pass-layers.svg" width="760" /></p>
+<p>对应的 Pass 名：<code>triton-to-structured</code>、<code>discrete-mask-access-conversion</code> / <code>triton-to-unstructure</code>、<code>triton-to-linalg</code>。</p>
+<p>主干是 ③④⑥，顺序不能换：</p>
+<ul>
+<li>③ 先把 <code>//</code>、<code>%</code> 这类索引表达式规范化，后面的 pass 才看得懂指针；</li>
+<li>④ 再决定离散访存是走 SIMD 还是标量/SIMT；</li>
+<li>⑥ 最后统一降级到 Linalg。</li>
+</ul>
+<p>⑤ 是旁路，缺了通常只丢优化或丢特性；⑦ 是代际增强，用错代际会生成非法同步。</p>
+<p>一个具体的例子：<code>ISSUE1638</code> 的 flip-align、<code>PR2498</code> 的 bf16 对齐，问题都出在 ③④ 之间。<code>extract_slice</code> 被上浮到 <code>extf</code> 前面，切 bf16 时 offset 只对齐到 16 字节，后端的 vector cast 就崩了。看 <code>.ttadapter</code> 能直接看到同一个函数里两种切片顺序并存。</p>
+<h3 id="37-npubin">3.7 阶段三：npubin<a class="headerlink" href="#37-npubin" title="Permanent link">&para;</a></h3>
+<p><code>npubin</code> 阶段把 TTAdapter 文本写到临时文件，组装选项，起子进程调 <code>bishengir-compile</code>，拿回 <code>kernel.o</code> 的字节。</p>
+<p>代际不同，入口不同：</p>
+<table>
+<thead>
+<tr>
+<th>代际</th>
+<th>函数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A5 / A6</td>
+<td><code>linalg_to_bin_enable_npu_compile_910_95()</code></td>
+</tr>
+<tr>
+<td>A2 / A3</td>
+<td><code>linalg_to_bin_enable_npu_compile_A2_A3()</code></td>
+</tr>
+</tbody>
+</table>
+<p>两条路径主流程一致，差别主要在传给 BishengIR 的选项：CV 资源、buffer、pipeline。</p>
+<p><code>npubin</code> 是设备二进制，类比 CUDA 的 <code>cubin</code>。到这里编译结束，后面是加载和执行。</p>
+<h3 id="38-a2a3a5a6">3.8 代际：为什么同一份代码要分 A2/A3/A5/A6<a class="headerlink" href="#38-a2a3a5a6" title="Permanent link">&para;</a></h3>
+<p><code>third_party/ascend/backend/utils.py</code> 里有唯一事实源：</p>
+<table>
+<thead>
+<tr>
+<th>代际</th>
+<th>硬件</th>
+<th>arch 前缀</th>
+<th style="text-align: right;">UB</th>
+<th style="text-align: right;">RF</th>
+<th>编译管线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LEGACY</td>
+<td>Atlas A2 / A3（910B、910_93 等）</td>
+<td><code>Ascend910B</code>、<code>Ascend910_93</code>、<code>310B</code></td>
+<td style="text-align: right;">192 KB</td>
+<td style="text-align: right;">—</td>
+<td>经典 SIMD</td>
+</tr>
+<tr>
+<td>GEN5</td>
+<td>Ascend 950 / 910_95（A5）</td>
+<td><code>Ascend950</code>、<code>Ascend910_95</code></td>
+<td style="text-align: right;">256 KB</td>
+<td style="text-align: right;">128 KB</td>
+<td>register-based，支持 SIMT / DynamicCV</td>
+</tr>
+<tr>
+<td>GEN6</td>
+<td>Ascend 960 / 910_96（A6）</td>
+<td><code>Ascend960</code>、<code>Ascend910_96</code></td>
+<td style="text-align: right;">320 KB</td>
+<td style="text-align: right;">128 KB</td>
+<td>register-based，<strong>不支持 DynamicCV</strong></td>
+</tr>
+</tbody>
+</table>
+<p>差异不只在容量：</p>
+<ul>
+<li>A5 支持纯 SIMT 和 DynamicCV 流水，A6 是 register-based 但不支持 DynamicCV；</li>
+<li>同一个 <code>merge_concat_load_buffer</code> 只在 A5 开；</li>
+<li>libdevice 也分代际：A2/A3 用 <code>libdevice.220.bc</code>，A5 用 <code>libdevice.10.bc</code>，A6 用 <code>libdevice.9201.bc</code>。</li>
+</ul>
+<p>所以“同一段 kernel 在 A2 能跑、A5 结果不对”不一定是 kernel 写错，可能是后端走了不同 pass 或不同 libdevice。</p>
+<p>维护纪律：不要在业务代码里写 <code>arch.startswith("Ascend910_95")</code>，统一走 <code>utils.py</code> 的判定函数。新增代际时，第一件事是补 <code>_ARCH_TABLE</code> 和 libdevice 映射，否则会默默走 LEGACY 分支。</p>
+<h3 id="39">3.9 运行时：编译产物怎么变成一次执行<a class="headerlink" href="#39" title="Permanent link">&para;</a></h3>
+<p><code>compile()</code> 返回 <code>CompiledKernel</code>，里面装 metadata、各阶段产物、二进制。第一次 <code>run</code> 才懒加载：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>CompiledKernel
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  ↓ _init_handles()
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>NPULauncher
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  ↓ make_launch_spec（grid、参数类型、shared memory）
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>launcher_runtime.cpp: launchPlan()
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  ↓ cann_launch_kernel
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>CANN runtime → AI Core
+</code></pre></div>
+<p>Python 只负责准备参数和 spec，真正的封包与下发在 C++ launcher。</p>
+<p>排障时先分层：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>先看哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前端报 <code>error encountered during parsing</code></td>
+<td>Python 语义 / <code>semantic.py</code></td>
+</tr>
+<tr>
+<td>某层 IR 里 op 没降下去</td>
+<td>对应 Pass 的 ConversionTarget</td>
+</tr>
+<tr>
+<td>编译通过但加载失败</td>
+<td>launcher / CANN / <code>npubin</code></td>
+</tr>
+<tr>
+<td>结果不对</td>
+<td>数值回归、pass 顺序、代际差异</td>
+</tr>
+<tr>
+<td>偶发挂死</td>
+<td>同步、stream、launcher 参数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="310-patch">3.10 构建与 patch<a class="headerlink" href="#310-patch" title="Permanent link">&para;</a></h3>
+<p>构建入口只有两个 hook：</p>
+<ul>
+<li><code>prepare()</code>：设默认环境变量、拉子模块；</li>
+<li><code>activate()</code>：拦截 <code>setuptools.setup()</code>，注入 Ascend 包和构建命令。</li>
+</ul>
+<p>core 的改动通过 patch 打进去：</p>
+<table>
+<thead>
+<tr>
+<th>patch</th>
+<th>打给谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>triton-ascend-3.6.0.patch</code></td>
+<td>本仓 core 源码，每次构建</td>
+</tr>
+<tr>
+<td><code>triton-ascend-dev-3.6.0.patch</code></td>
+<td>dev 模式</td>
+</tr>
+<tr>
+<td><code>llvm_patch_*.patch</code></td>
+<td>自定义 LLVM</td>
+</tr>
+<tr>
+<td><code>proton_patch.patch</code></td>
+<td>proton 插桩</td>
+</tr>
+</tbody>
+</table>
+<p>构建结束会提示源码树已被 patch，<code>git pull</code> 可能失败。这是非侵入设计的代价：patch 越少，升级越轻松。</p>
+<p>官方 README（3.6.0 基线）要求 Python 3.10–3.13、CANN 9.2.0、torch_npu 2.10.0.post7、clang 15/17/20.1.8。版本对不上，先怀疑环境，不要先怀疑编译器。</p>
+<h3 id="311">3.11 当前技术路线<a class="headerlink" href="#311" title="Permanent link">&para;</a></h3>
+<p>截至 2026-12，可以把 triton-ascend 的路线归成四条：</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>在做什么</th>
+<th>判断依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跟上上游</td>
+<td>主线 3.6.0，3.7 升级在独立分支推进</td>
+<td><code>main</code> 与 <code>dev/main-upgrade-3.7</code></td>
+</tr>
+<tr>
+<td>后端能力</td>
+<td>补齐 TTIR/TTAdapter Pass、代际特性（A5/A6、DynamicCV）</td>
+<td><code>third_party/ascend/lib/</code>、<code>utils.py</code></td>
+</tr>
+<tr>
+<td>插件化</td>
+<td>向上游树外扩展方向靠：后端做成独立 <code>.so</code>/wheel，运行时加载</td>
+<td>上游 <code>triton-ext</code>、<code>TRITON_PLUGIN_PATHS</code></td>
+</tr>
+<tr>
+<td>生态覆盖</td>
+<td>vLLM / SGLang 新 kernel 的编译覆盖、性能差距、回归测试</td>
+<td>覆盖度报表、CI 矩阵</td>
+</tr>
+</tbody>
+</table>
+<p>这四条不是并列的：<strong>跟上游是前提</strong>，patch 越少，插件化和代际适配越省力；<strong>后端能力是主线</strong>，覆盖度和性能都卡在 Pass 和 IR 上；<strong>插件化是形态</strong>，决定以后升级要不要重编整个 Triton；<strong>生态覆盖是结果</strong>，最终体现在真实模型能不能跑、快不快。</p>
+<p>一个常见误解：插件化常被理解成重写编译器，实际是把“改上游源码、重编整个编译器”换成“独立后端、运行时加载”。在它真正落地前，triton-ascend 仍然是 fork + patch 形态，读代码时不要按插件仓库的结构去找。</p>
+<hr />
+<h2 id="4">4. 怎么读、怎么定位<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41-dump-ir">4.1 dump 三层 IR<a class="headerlink" href="#41-dump-ir" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">source</span><span class="w"> </span>/usr/local/Ascend/ascend-toolkit/set_env.sh
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># 每个阶段的 IR 落盘</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nv">TRITON_KERNEL_DUMP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">TRITON_DUMP_DIR</span><span class="o">=</span>/tmp/triton_dump<span class="w"> </span>python<span class="w"> </span>test.py
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># 强制重编，避免命中缓存</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="nv">TRITON_ALWAYS_COMPILE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>test.py
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># 用已有 IR 覆盖某一阶段，做 IR 级调试</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="nv">TRITON_KERNEL_OVERRIDE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">TRITON_OVERRIDE_DIR</span><span class="o">=</span>/tmp/override<span class="w"> </span>python<span class="w"> </span>test.py
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># 只看编译不跑</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="nv">TRITON_COMPILE_ONLY</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>test.py
+</code></pre></div>
+<p>产物：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>是什么</th>
+<th>读不读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*.source</code></td>
+<td>未优化的 TTIR</td>
+<td>对照源码</td>
+</tr>
+<tr>
+<td><code>*.ttir</code></td>
+<td>优化后的 TTIR</td>
+<td>重点读</td>
+</tr>
+<tr>
+<td><code>*.ttadapter</code></td>
+<td>bufferize 后的 Linalg/memref</td>
+<td>看搬运和对齐</td>
+</tr>
+<tr>
+<td><code>*.npuir.mlir</code></td>
+<td>AscendNPU IR 文本</td>
+<td>定位 BishengIR 前的问题</td>
+</tr>
+<tr>
+<td><code>*.npubin</code></td>
+<td>设备二进制</td>
+<td>不读</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42">4.2 分层归因<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<p>拿到一个“跑不通 / 结果错 / 慢”的 kernel，按顺序问：</p>
+<ol>
+<li><strong>前端</strong>：TTIR 生成成功吗？<code>loc()</code> 能对回源码吗？</li>
+<li><strong>结构</strong>：指针/mask 里的 <code>//</code>、<code>%</code> 被消掉了吗？</li>
+<li><strong>离散</strong>：离散 mask 走了 SIMD 还是标量循环？</li>
+<li><strong>降级</strong>：<code>tt.*</code> op 在 <code>ttadapter</code> 里还在吗？没降下去的是哪个 <code>ConversionTarget</code> 拒绝的？</li>
+<li><strong>代际</strong>：当前 arch 走的是 A2/A3 还是 A5/A6？libdevice 和 pass 开关对吗？</li>
+<li><strong>运行时</strong>：编译过了，加载/启动/同步哪一步失败？</li>
+</ol>
+<p>这张顺序表能排掉大部分“凭感觉改 pass”的时间。</p>
+<h3 id="43">4.3 三个最小实验<a class="headerlink" href="#43" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>vector add</strong>：写一个 256 块的 add，dump <code>ttir</code> 和 <code>ttadapter</code>，把每个 <code>tt.load</code> 对应回源码行。</li>
+<li><strong>改 mask</strong>：把 <code>n</code> 改成 1000，观察 mask 从连续变成尾部不齐；再把索引改成带 <code>//</code>、<code>%</code> 的表达式，看结构化 pass 前后差异。</li>
+<li><strong>matmul</strong>：dump <code>ttadapter</code>，找 <code>linalg.matmul</code>，看 <code>tt.dot</code> 变成了哪个 op；开/关 <code>enable_graph_optimize</code> 对比 IR。</li>
+</ol>
+<p>三个实验都不需要改后端代码，但足以建立“源码 → IR → 硬件”的对应关系。</p>
+<h3 id="44">4.4 常见坑<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>把 TTIR 的错误当后端问题</strong>：前端语义错，后面所有 pass 都在错误 IR 上工作。</li>
+<li><strong>只看最终二进制</strong>：<code>.npubin</code> 是二进制，问题要在 <code>.ttir</code> / <code>.ttadapter</code> 里找。</li>
+<li><strong>改 site-packages</strong>：安装后的路径是映射出来的，改源树才有效。</li>
+<li><strong>硬编码 arch 字符串</strong>：新增代际会漏改，统一走 <code>utils.py</code>。</li>
+<li><strong>忽略缓存</strong>：改完代码没加 <code>TRITON_ALWAYS_COMPILE=1</code>，看到的还是旧 IR。</li>
+<li><strong>把插件化当成现状</strong>：仓库还是 fork + patch，按插件结构找文件会找不到。</li>
+</ul>
+<hr />
+<h2 id="5">5. 速查表<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>后端名</td>
+<td><code>npu</code></td>
+</tr>
+<tr>
+<td>前端入口</td>
+<td><code>ASTSource.make_ir</code> → <code>ast_to_ttir</code></td>
+</tr>
+<tr>
+<td>阶段链</td>
+<td><code>ttir → ttadapter → npubin</code></td>
+</tr>
+<tr>
+<td>TTIR 优化入口</td>
+<td><code>make_ttir()</code></td>
+</tr>
+<tr>
+<td>降级入口</td>
+<td><code>ttir_to_linalg()</code></td>
+</tr>
+<tr>
+<td>最终编译</td>
+<td><code>bishengir-compile</code></td>
+</tr>
+<tr>
+<td>代际表</td>
+<td><code>backend/utils.py</code> 的 <code>_ARCH_TABLE</code></td>
+</tr>
+<tr>
+<td>二进制后缀</td>
+<td><code>npubin</code></td>
+</tr>
+<tr>
+<td>IR dump</td>
+<td><code>TRITON_KERNEL_DUMP=1 TRITON_DUMP_DIR=...</code></td>
+</tr>
+<tr>
+<td>强制重编</td>
+<td><code>TRITON_ALWAYS_COMPILE=1</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6">6. 自测<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ol>
+<li>算子库和 Triton 编译各自适合什么算子？为什么新模型的问题大多落在后者？</li>
+<li>Triton 的“块思维”里，<code>grid</code>、<code>program_id</code>、<code>BLOCK</code>、<code>mask</code> 各负责什么？</li>
+<li><code>@triton.jit</code> 做了什么？为什么第一次 launch 才编译？</li>
+<li>TTIR、TTAdapter、npubin 三个阶段的输入输出分别是什么？</li>
+<li>为什么 Ascend 不用 TTGIR，而用 TTAdapter？bufferize 解决了什么问题？</li>
+<li>A5 和 A6 都是 register-based，为什么 DynamicCV 只在 A5 开？</li>
+<li>一个 kernel 在 <code>ttadapter</code> 里还有 <code>tt.load</code> 没降下去，先查哪一层？</li>
+</ol>
+<hr />
+<h2 id="7">7. 术语表<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>kernel / 算子</td>
+<td>硬件上执行的一段计算</td>
+</tr>
+<tr>
+<td>IR</td>
+<td>编译器内部的中间表示</td>
+</tr>
+<tr>
+<td>MLIR</td>
+<td>支持多层方言的 IR 框架，Triton 的底座</td>
+</tr>
+<tr>
+<td>TTIR</td>
+<td>Triton 方言 IR，块级语义</td>
+</tr>
+<tr>
+<td>TTAdapter</td>
+<td>Ascend 特有的 bufferize 后 IR，Linalg + memref</td>
+</tr>
+<tr>
+<td>npubin</td>
+<td>昇腾设备二进制，类比 cubin</td>
+</tr>
+<tr>
+<td>BishengIR</td>
+<td>华为毕昇编译器的 IR/编译组件</td>
+</tr>
+<tr>
+<td>UB</td>
+<td>昇腾片上统一缓冲区</td>
+</tr>
+<tr>
+<td>RF</td>
+<td>寄存器文件</td>
+</tr>
+<tr>
+<td>AIC / AIV</td>
+<td>AI Core 的 Cube / Vector 单元</td>
+</tr>
+<tr>
+<td>DynamicCV</td>
+<td>A5 的 Cube-Vector 动态流水</td>
+</tr>
+<tr>
+<td>specialization</td>
+<td>根据参数属性（如指针对齐）生成特化代码</td>
+</tr>
+<tr>
+<td>lowering</td>
+<td>从高层 IR 降到低层 IR 的过程</td>
+</tr>
+<tr>
+<td>bufferize</td>
+<td>把 tensor 语义转成显式缓冲区/memref</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8">8. 下一步<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<p>这篇讲的是“算子怎么编译、Triton 怎么落地到昇腾”。往下有三个方向：</p>
+<ul>
+<li>想弄懂硬件执行模型和 mask：读<a href="../simd-simt/">《SIMD 与 SIMT》</a>；</li>
+<li>想亲手 dump、阅读和定位 IR：读<a href="../triton-ir/">《读懂 Triton IR》</a>；</li>
+<li>想看另一种基于 TVM/TIR 的 tile 级编译器：读<a href="../tilelang/">《TileLang》</a>；</li>
+<li>想关心多卡通信怎么和计算重叠、<code>dl.*</code> 怎么进 kernel：读<a href="../triton-distributed/">《Triton-distributed：一篇讲完》</a>。</li>
+</ul>
+<p>这篇解决单卡 kernel 的编译链路；后两篇分别补执行模型和 IR 读法，以及多卡通信与融合 kernel。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../distributed-parallelism/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 分布式并行入门">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                分布式并行入门
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../simd-simt/" class="md-footer__link md-footer__link--next" aria-label="下一页: SIMD 与 SIMT">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                SIMD 与 SIMT
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Wallace · AI Expedition
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.instant", "content.code.copy", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+    
+  </body>
+</html>

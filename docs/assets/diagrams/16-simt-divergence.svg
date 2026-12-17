@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="SIMT divergence">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#0b6e84"/></marker>
+<marker id="arw" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/></marker>
+</defs>
+<style>
+text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.t { font-size: 18px; font-weight: 600; fill: #081a24; }
+.s { font-size: 12.5px; fill: #4a5f6c; }
+.h { font-size: 14px; font-weight: 600; fill: #081a24; }
+.sm { font-size: 11.5px; fill: #4a5f6c; }
+.m { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #081a24; }
+.n { font-size: 11px; fill: #7e97a4; }
+</style>
+<rect width="760" height="360" fill="#ffffff"/>
+<text class="t" x="30" y="36">SIMT：线程各自有 PC，分支发散时串行执行</text>
+<text class="s" x="30" y="58">同一个 warp 的 if/else 被拆成两遍；每遍只有一部分线程活跃</text>
+<rect x="30" y="82" width="240" height="78" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="m" x="44" y="102">if (x[tid] > 0)</text>
+<text class="m" x="44" y="118">    path A</text>
+<text class="m" x="44" y="134">else</text>
+<text class="m" x="44" y="150">    path B</text>
+<text class="sm" x="300" y="80">warp（8 个线程示意）</text>
+<rect x="310" y="90" width="40" height="34" rx="2" fill="#e4ecf1" stroke="#c6d5de"/>
+<text class="m" x="330" y="112" text-anchor="middle" fill="#0b6e84">T</text>
+<text class="sm" x="330" y="140" text-anchor="middle">tid 0</text>
+<rect x="362" y="90" width="40" height="34" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="382" y="112" text-anchor="middle" fill="#4a5f6c">F</text>
+<text class="sm" x="382" y="140" text-anchor="middle">tid 1</text>
+<rect x="414" y="90" width="40" height="34" rx="2" fill="#e4ecf1" stroke="#c6d5de"/>
+<text class="m" x="434" y="112" text-anchor="middle" fill="#0b6e84">T</text>
+<text class="sm" x="434" y="140" text-anchor="middle">tid 2</text>
+<rect x="466" y="90" width="40" height="34" rx="2" fill="#e4ecf1" stroke="#c6d5de"/>
+<text class="m" x="486" y="112" text-anchor="middle" fill="#0b6e84">T</text>
+<text class="sm" x="486" y="140" text-anchor="middle">tid 3</text>
+<rect x="518" y="90" width="40" height="34" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="538" y="112" text-anchor="middle" fill="#4a5f6c">F</text>
+<text class="sm" x="538" y="140" text-anchor="middle">tid 4</text>
+<rect x="570" y="90" width="40" height="34" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="590" y="112" text-anchor="middle" fill="#4a5f6c">F</text>
+<text class="sm" x="590" y="140" text-anchor="middle">tid 5</text>
+<rect x="622" y="90" width="40" height="34" rx="2" fill="#e4ecf1" stroke="#c6d5de"/>
+<text class="m" x="642" y="112" text-anchor="middle" fill="#0b6e84">T</text>
+<text class="sm" x="642" y="140" text-anchor="middle">tid 6</text>
+<rect x="674" y="90" width="40" height="34" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="694" y="112" text-anchor="middle" fill="#4a5f6c">F</text>
+<text class="sm" x="694" y="140" text-anchor="middle">tid 7</text>
+<rect x="30" y="170" width="700" height="62" rx="2" fill="#e4ecf1" stroke="#c6d5de"/>
+<text class="h" x="44" y="194">Pass 1 · path A</text>
+<text class="sm" x="44" y="214">active mask</text>
+<rect x="332" y="188" width="36" height="26" rx="2" fill="#0b6e84" stroke="#c6d5de"/>
+<text class="m" x="350" y="206" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="384" y="188" width="36" height="26" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="402" y="206" text-anchor="middle" fill="#7e97a4">0</text>
+<rect x="436" y="188" width="36" height="26" rx="2" fill="#0b6e84" stroke="#c6d5de"/>
+<text class="m" x="454" y="206" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="488" y="188" width="36" height="26" rx="2" fill="#0b6e84" stroke="#c6d5de"/>
+<text class="m" x="506" y="206" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="540" y="188" width="36" height="26" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="558" y="206" text-anchor="middle" fill="#7e97a4">0</text>
+<rect x="592" y="188" width="36" height="26" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="610" y="206" text-anchor="middle" fill="#7e97a4">0</text>
+<rect x="644" y="188" width="36" height="26" rx="2" fill="#0b6e84" stroke="#c6d5de"/>
+<text class="m" x="662" y="206" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="696" y="188" width="36" height="26" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="714" y="206" text-anchor="middle" fill="#7e97a4">0</text>
+<rect x="30" y="248" width="700" height="62" rx="2" fill="#ffffff" stroke="#b45309"/>
+<text class="h" x="44" y="272" fill="#b45309">Pass 2 · path B</text>
+<text class="sm" x="44" y="292">active mask</text>
+<rect x="332" y="266" width="36" height="26" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="350" y="284" text-anchor="middle" fill="#7e97a4">0</text>
+<rect x="384" y="266" width="36" height="26" rx="2" fill="#b45309" stroke="#c6d5de"/>
+<text class="m" x="402" y="284" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="436" y="266" width="36" height="26" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="454" y="284" text-anchor="middle" fill="#7e97a4">0</text>
+<rect x="488" y="266" width="36" height="26" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="506" y="284" text-anchor="middle" fill="#7e97a4">0</text>
+<rect x="540" y="266" width="36" height="26" rx="2" fill="#b45309" stroke="#c6d5de"/>
+<text class="m" x="558" y="284" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="592" y="266" width="36" height="26" rx="2" fill="#b45309" stroke="#c6d5de"/>
+<text class="m" x="610" y="284" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="644" y="266" width="36" height="26" rx="2" fill="#ffffff" stroke="#c6d5de"/>
+<text class="m" x="662" y="284" text-anchor="middle" fill="#7e97a4">0</text>
+<rect x="696" y="266" width="36" height="26" rx="2" fill="#b45309" stroke="#c6d5de"/>
+<text class="m" x="714" y="284" text-anchor="middle" fill="#ffffff">1</text>
+<text class="n" x="30" y="342">同一个 warp，两条路径串行执行；发散越严重，每遍空转的线程越多。</text>
+</svg>

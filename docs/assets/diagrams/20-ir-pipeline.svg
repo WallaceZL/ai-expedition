@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-label="IR pipeline">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#0b6e84"/></marker>
+<marker id="arw" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/></marker>
+</defs>
+<style>
+text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.t { font-size: 18px; font-weight: 600; fill: #081a24; }
+.s { font-size: 12.5px; fill: #4a5f6c; }
+.h { font-size: 13.5px; font-weight: 600; fill: #081a24; }
+.sm { font-size: 11.5px; fill: #4a5f6c; }
+.m { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #081a24; }
+.ml { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11.5px; fill: #dce8ed; }
+.n { font-size: 11px; fill: #7e97a4; }
+</style>
+<rect width="760" height="420" fill="#ffffff"/>
+<text class="t" x="30" y="36">一次编译，四层 IR 快照</text>
+<text class="s" x="30" y="58">越靠上越像 Python，越靠下越像机器</text>
+<rect x="110" y="84" width="290" height="46" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="126" y="104">Python @triton.jit</text>
+<text class="sm" x="126" y="121">源码 / AST</text>
+<rect x="110" y="164" width="290" height="46" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="126" y="184">TTIR</text>
+<text class="sm" x="126" y="201">.source / .ttir</text>
+<rect x="110" y="244" width="290" height="46" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="126" y="264">TTAdapter</text>
+<text class="sm" x="126" y="281">.ttadapter：memref / linalg</text>
+<rect x="110" y="324" width="290" height="46" rx="2" fill="#eef1f3" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="126" y="344">npubin</text>
+<text class="sm" x="126" y="361">.npubin：设备二进制</text>
+<path d="M255 130 V164" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<text class="sm" x="268" y="150">AST 下降</text>
+<path d="M255 210 V244" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<text class="sm" x="268" y="230">TTAdapter 下降</text>
+<path d="M255 290 V324" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<text class="sm" x="268" y="310">bishengir-compile</text>
+<text class="sm" x="430" y="124">最像源码：先读这个</text>
+<text class="sm" x="430" y="204">tensor / arith / scf</text>
+<text class="sm" x="430" y="284">看搬运、切片、对齐</text>
+<text class="sm" x="430" y="364">二进制：不读</text>
+<rect x="420" y="152" width="300" height="70" rx="2" fill="#f8fbfd" stroke="#c6d5de"/>
+<text class="h" x="436" y="176">TTIR：会动的 Python</text>
+<text class="sm" x="436" y="196">先用 loc() 把每行对回源码</text>
+<text class="n" x="30" y="400">cache 目录里的后缀就是阶段名；调试从 .ttir 开始，再看 .ttadapter。</text>
+</svg>

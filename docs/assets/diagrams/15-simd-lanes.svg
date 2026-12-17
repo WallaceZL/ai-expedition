@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="SIMD lanes and mask">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#0b6e84"/></marker>
+<marker id="arw" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/></marker>
+</defs>
+<style>
+text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.t { font-size: 18px; font-weight: 600; fill: #081a24; }
+.s { font-size: 12.5px; fill: #4a5f6c; }
+.h { font-size: 14px; font-weight: 600; fill: #081a24; }
+.sm { font-size: 11.5px; fill: #4a5f6c; }
+.m { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #081a24; }
+.n { font-size: 11px; fill: #7e97a4; }
+</style>
+<rect width="760" height="320" fill="#ffffff"/>
+<text class="t" x="30" y="36">SIMD：一条指令，一组 lane 同时算</text>
+<text class="s" x="30" y="58">所有 lane 共享控制流；mask 决定哪些 lane 写回</text>
+<rect x="300" y="82" width="160" height="34" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="m" x="380" y="104" text-anchor="middle" font-size="13">ADD</text>
+<text class="sm" x="152.0" y="126" text-anchor="middle">lane 0</text>
+<text class="sm" x="216.0" y="126" text-anchor="middle">lane 1</text>
+<text class="sm" x="280.0" y="126" text-anchor="middle">lane 2</text>
+<text class="sm" x="344.0" y="126" text-anchor="middle">lane 3</text>
+<text class="sm" x="408.0" y="126" text-anchor="middle">lane 4</text>
+<text class="sm" x="472.0" y="126" text-anchor="middle">lane 5</text>
+<text class="sm" x="536.0" y="126" text-anchor="middle">lane 6</text>
+<text class="sm" x="600.0" y="126" text-anchor="middle">lane 7</text>
+<text class="sm" x="100" y="154" text-anchor="end">mask</text>
+<rect x="128.0" y="134" width="48" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="m" x="152.0" y="153" text-anchor="middle" fill="#081a24">1</text>
+<rect x="192.0" y="134" width="48" height="28" rx="2" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+<text class="m" x="216.0" y="153" text-anchor="middle" fill="#b45309">0</text>
+<rect x="256.0" y="134" width="48" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="m" x="280.0" y="153" text-anchor="middle" fill="#081a24">1</text>
+<rect x="320.0" y="134" width="48" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="m" x="344.0" y="153" text-anchor="middle" fill="#081a24">1</text>
+<rect x="384.0" y="134" width="48" height="28" rx="2" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+<text class="m" x="408.0" y="153" text-anchor="middle" fill="#b45309">0</text>
+<rect x="448.0" y="134" width="48" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="m" x="472.0" y="153" text-anchor="middle" fill="#081a24">1</text>
+<rect x="512.0" y="134" width="48" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="m" x="536.0" y="153" text-anchor="middle" fill="#081a24">1</text>
+<rect x="576.0" y="134" width="48" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="m" x="600.0" y="153" text-anchor="middle" fill="#081a24">1</text>
+<text class="sm" x="100" y="195" text-anchor="end">a</text>
+<rect x="126.0" y="176" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="152.0" y="195" text-anchor="middle" fill="#081a24">a0</text>
+<rect x="190.0" y="176" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="216.0" y="195" text-anchor="middle" fill="#081a24">a1</text>
+<rect x="254.0" y="176" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="280.0" y="195" text-anchor="middle" fill="#081a24">a2</text>
+<rect x="318.0" y="176" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="344.0" y="195" text-anchor="middle" fill="#081a24">a3</text>
+<rect x="382.0" y="176" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="408.0" y="195" text-anchor="middle" fill="#081a24">a4</text>
+<rect x="446.0" y="176" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="472.0" y="195" text-anchor="middle" fill="#081a24">a5</text>
+<rect x="510.0" y="176" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="536.0" y="195" text-anchor="middle" fill="#081a24">a6</text>
+<rect x="574.0" y="176" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="600.0" y="195" text-anchor="middle" fill="#081a24">a7</text>
+<text class="sm" x="100" y="233" text-anchor="end">b</text>
+<rect x="126.0" y="214" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="152.0" y="233" text-anchor="middle" fill="#081a24">b0</text>
+<rect x="190.0" y="214" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="216.0" y="233" text-anchor="middle" fill="#081a24">b1</text>
+<rect x="254.0" y="214" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="280.0" y="233" text-anchor="middle" fill="#081a24">b2</text>
+<rect x="318.0" y="214" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="344.0" y="233" text-anchor="middle" fill="#081a24">b3</text>
+<rect x="382.0" y="214" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="408.0" y="233" text-anchor="middle" fill="#081a24">b4</text>
+<rect x="446.0" y="214" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="472.0" y="233" text-anchor="middle" fill="#081a24">b5</text>
+<rect x="510.0" y="214" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="536.0" y="233" text-anchor="middle" fill="#081a24">b6</text>
+<rect x="574.0" y="214" width="52" height="28" rx="2" fill="#ffffff" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="600.0" y="233" text-anchor="middle" fill="#081a24">b7</text>
+<text class="sm" x="100" y="275" text-anchor="end">c</text>
+<rect x="126.0" y="256" width="52" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="152.0" y="275" text-anchor="middle" fill="#081a24">c0</text>
+<rect x="190.0" y="256" width="52" height="28" rx="2" fill="#f6f7f8" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="216.0" y="275" text-anchor="middle" fill="#7e97a4">—</text>
+<rect x="254.0" y="256" width="52" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="280.0" y="275" text-anchor="middle" fill="#081a24">c2</text>
+<rect x="318.0" y="256" width="52" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="344.0" y="275" text-anchor="middle" fill="#081a24">c3</text>
+<rect x="382.0" y="256" width="52" height="28" rx="2" fill="#f6f7f8" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="408.0" y="275" text-anchor="middle" fill="#7e97a4">—</text>
+<rect x="446.0" y="256" width="52" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="472.0" y="275" text-anchor="middle" fill="#081a24">c5</text>
+<rect x="510.0" y="256" width="52" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="536.0" y="275" text-anchor="middle" fill="#081a24">c6</text>
+<rect x="574.0" y="256" width="52" height="28" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1"/>
+<text class="m" x="600.0" y="275" text-anchor="middle" fill="#081a24">c7</text>
+<text class="n" x="30" y="308">mask=0 的 lane 仍占指令带宽，只是结果不写回。</text>
+</svg>

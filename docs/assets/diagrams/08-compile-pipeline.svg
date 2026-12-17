@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-label="Triton-distributed 的编译链路">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg{fill:#f8fafc}
+      .title{font:700 22px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#0f172a}
+      .box{fill:#ffffff;stroke:#94a3b8;stroke-width:1.5}
+      .hot{fill:#dbeafe;stroke:#2563eb;stroke-width:2}
+      .h{font:700 14px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#0f172a}
+      .t{font:12px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#334155}
+      .s{font:11px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#64748b}
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="380"/>
+  <text class="title" x="30" y="42">一条 dl.* 的编译链路</text>
+  <text class="s" x="30" y="64">分布式只插一个后端 pass，后面的单卡链路原样复用</text>
+
+  <g>
+    <rect class="box" x="30" y="110" width="120" height="70" rx="8"/>
+    <text class="h" x="90" y="140" text-anchor="middle">Python AST</text>
+    <text class="s" x="90" y="160" text-anchor="middle">@triton.jit</text>
+  </g>
+  <g>
+    <rect class="box" x="180" y="110" width="140" height="70" rx="8"/>
+    <text class="h" x="250" y="140" text-anchor="middle">distributed.*</text>
+    <text class="s" x="250" y="160" text-anchor="middle">wait / notify / symm_at</text>
+  </g>
+  <g>
+    <rect class="box" x="350" y="110" width="110" height="70" rx="8"/>
+    <text class="h" x="405" y="140" text-anchor="middle">TTIR</text>
+    <text class="s" x="405" y="160" text-anchor="middle">常规优化</text>
+  </g>
+  <g>
+    <rect class="hot" x="490" y="110" width="150" height="70" rx="8"/>
+    <text class="h" x="565" y="140" text-anchor="middle">后端 conversion</text>
+    <text class="s" x="565" y="160" text-anchor="middle">方言 → 后端指令</text>
+  </g>
+  <g>
+    <rect class="box" x="670" y="110" width="150" height="70" rx="8"/>
+    <text class="h" x="745" y="140" text-anchor="middle">后端 codegen</text>
+    <text class="s" x="745" y="160" text-anchor="middle">PTX / AMDGCN / 其他</text>
+  </g>
+  <g>
+    <rect class="box" x="850" y="110" width="90" height="70" rx="8"/>
+    <text class="h" x="895" y="140" text-anchor="middle">链接</text>
+    <text class="s" x="895" y="160" text-anchor="middle">通信库</text>
+  </g>
+
+  <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M150 145 L176 145"/>
+    <path d="M320 145 L346 145"/>
+    <path d="M460 145 L486 145"/>
+    <path d="M640 145 L666 145"/>
+    <path d="M820 145 L846 145"/>
+  </g>
+
+  <text class="t" x="565" y="206" text-anchor="middle">DistributedToTritonGPU</text>
+  <text class="t" x="565" y="224" text-anchor="middle">DistributedToLLVM</text>
+  <text class="s" x="565" y="242" text-anchor="middle">按后端选择</text>
+
+  <text class="t" x="745" y="206" text-anchor="middle">复用单卡 codegen</text>
+  <text class="s" x="745" y="224" text-anchor="middle">不另起链路</text>
+
+  <text class="t" x="895" y="206" text-anchor="middle">SHMEM 符号</text>
+  <text class="s" x="895" y="224" text-anchor="middle">厂商通信库</text>
+
+  <rect x="30" y="276" width="910" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text class="t" x="48" y="302">方言是平台无关的：同一份 dl.* 代码，换后端只换 Conversion Pass 和通信库绑定。</text>
+  <text class="t" x="48" y="324">插件通过 TRITON_PLUGIN_PATHS 在 import triton 之前加载。</text>
+
+  <text class="s" x="30" y="366">具体 pass 名和目录随版本、后端变化，以仓库为准。</text>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-label="ring AllReduce 的 ReduceScatter 与 AllGather 两个阶段">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg{fill:#f8fafc}
+      .title{font:700 22px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#0f172a}
+      .h{font:700 16px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#0f172a}
+      .t{font:13px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#334155}
+      .s{font:12px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#64748b}
+      .node{fill:#ffffff;stroke:#2563eb;stroke-width:1.6}
+      .c0{fill:#dbeafe;stroke:#2563eb;stroke-width:1}
+      .c1{fill:#dcfce7;stroke:#16a34a;stroke-width:1}
+      .c2{fill:#ffedd5;stroke:#ea580c;stroke-width:1}
+      .c3{fill:#ede9fe;stroke:#7c3aed;stroke-width:1}
+      .hi{stroke:#0f172a;stroke-width:2.4}
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="520"/>
+  <text class="title" x="40" y="44">ring AllReduce：先归约，再收集</text>
+  <text class="s" x="40" y="64">N=4，每卡数据切成 4 块；每步只传一块 S/N</text>
+
+  <!-- 左：ReduceScatter -->
+  <text class="h" x="80" y="108">阶段 1：ReduceScatter</text>
+  <text class="t" x="80" y="130">3 步，每步沿环推一格并累加</text>
+  <circle cx="240" cy="270" r="120" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/>
+
+  <g stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
+    <path d="M258,182 A120,120 0 0 1 348,252"/>
+    <path d="M348,288 A120,120 0 0 1 258,358"/>
+    <path d="M222,358 A120,120 0 0 1 132,288"/>
+    <path d="M132,252 A120,120 0 0 1 222,182"/>
+  </g>
+
+  <g>
+    <circle class="node" cx="240" cy="150" r="40"/>
+    <text class="t" x="240" y="147" text-anchor="middle">卡 0</text>
+    <text class="s" x="240" y="164" text-anchor="middle">A0 A1 A2 A3</text>
+    <circle class="node" cx="360" cy="270" r="40"/>
+    <text class="t" x="360" y="267" text-anchor="middle">卡 1</text>
+    <text class="s" x="360" y="284" text-anchor="middle">B0 B1 B2 B3</text>
+    <circle class="node" cx="240" cy="390" r="40"/>
+    <text class="t" x="240" y="387" text-anchor="middle">卡 2</text>
+    <text class="s" x="240" y="404" text-anchor="middle">C0 C1 C2 C3</text>
+    <circle class="node" cx="120" cy="270" r="40"/>
+    <text class="t" x="120" y="267" text-anchor="middle">卡 3</text>
+    <text class="s" x="120" y="284" text-anchor="middle">D0 D1 D2 D3</text>
+  </g>
+
+  <text class="s" x="80" y="440">每卡最终持有 1 块完整和</text>
+  <text class="s" x="80" y="460">共 3 步，每步 S/4</text>
+
+  <!-- 右：AllGather -->
+  <text class="h" x="560" y="108">阶段 2：AllGather</text>
+  <text class="t" x="560" y="130">再 3 步，把和块沿环传一圈</text>
+  <circle cx="720" cy="270" r="120" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/>
+
+  <g stroke="#16a34a" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
+    <path d="M738,182 A120,120 0 0 1 828,252"/>
+    <path d="M828,288 A120,120 0 0 1 738,358"/>
+    <path d="M702,358 A120,120 0 0 1 612,288"/>
+    <path d="M612,252 A120,120 0 0 1 702,182"/>
+  </g>
+
+  <g>
+    <circle class="node" cx="720" cy="150" r="40"/>
+    <text class="t" x="720" y="147" text-anchor="middle">卡 0</text>
+    <text class="s" x="720" y="164" text-anchor="middle">Σ1</text>
+    <circle class="node" cx="840" cy="270" r="40"/>
+    <text class="t" x="840" y="267" text-anchor="middle">卡 1</text>
+    <text class="s" x="840" y="284" text-anchor="middle">Σ2</text>
+    <circle class="node" cx="720" cy="390" r="40"/>
+    <text class="t" x="720" y="387" text-anchor="middle">卡 2</text>
+    <text class="s" x="720" y="404" text-anchor="middle">Σ3</text>
+    <circle class="node" cx="600" cy="270" r="40"/>
+    <text class="t" x="600" y="267" text-anchor="middle">卡 3</text>
+    <text class="s" x="600" y="284" text-anchor="middle">Σ0</text>
+  </g>
+
+  <text class="s" x="560" y="440">每卡最终持有 4 块的和</text>
+  <text class="s" x="560" y="460">即完整的 AllReduce 结果</text>
+
+  <text class="t" x="40" y="498">总代价：2(N−1) 步，每卡发送 2S(N−1)/N；N 大时约等于 2S，与卡数几乎无关。</text>
+</svg>

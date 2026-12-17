@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" width="760" height="600" role="img" aria-label="Triton-Ascend 全链路：kernel 到 AI Core 的七个节点">
+  <defs>
+    <marker id="a13" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+    .t { font-size: 18px; font-weight: 600; fill: #0f172a; }
+    .s { font-size: 12.5px; fill: #64748b; }
+    .h { font-size: 14.5px; font-weight: 600; fill: #0f172a; }
+    .sub { font-size: 11.5px; fill: #64748b; }
+    .stage { font-size: 11.5px; fill: #64748b; font-weight: 600; }
+    .art { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 10.5px; fill: #64748b; }
+    .n { font-size: 11.5px; fill: #94a3b8; }
+  </style>
+  <rect width="760" height="600" fill="#ffffff"/>
+
+  <text class="t" x="30" y="36">从 kernel 到 AI Core：七个节点</text>
+  <text class="s" x="30" y="58">阶段名就是缓存里的文件后缀</text>
+
+  <!-- 1 -->
+  <rect x="250" y="84" width="240" height="46" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text class="h" x="370" y="105" text-anchor="middle">Python kernel + launch</text>
+  <text class="sub" x="370" y="121" text-anchor="middle">kernel[grid](...)</text>
+  <path d="M370 130 V148" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a13)"/>
+
+  <!-- 2 -->
+  <rect x="250" y="148" width="240" height="46" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text class="h" x="370" y="169" text-anchor="middle">ASTSource</text>
+  <text class="sub" x="370" y="185" text-anchor="middle">fn + signature + constexpr</text>
+  <path d="M370 194 V212" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a13)"/>
+
+  <!-- 3 -->
+  <rect x="250" y="212" width="240" height="46" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.8"/>
+  <text class="h" x="370" y="233" text-anchor="middle">TTIR</text>
+  <text class="sub" x="370" y="249" text-anchor="middle">通用优化 + Ascend 图优化</text>
+  <path d="M370 258 V276" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a13)"/>
+
+  <!-- 4 -->
+  <rect x="250" y="276" width="240" height="46" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.8"/>
+  <text class="h" x="370" y="297" text-anchor="middle">TTAdapter</text>
+  <text class="sub" x="370" y="313" text-anchor="middle">结构化 / 离散 / Linalg</text>
+  <path d="M370 322 V340" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a13)"/>
+
+  <!-- 5 -->
+  <rect x="250" y="340" width="240" height="46" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.8"/>
+  <text class="h" x="370" y="361" text-anchor="middle">npubin</text>
+  <text class="sub" x="370" y="377" text-anchor="middle">bishengir-compile</text>
+  <path d="M370 386 V404" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a13)"/>
+
+  <!-- 6 -->
+  <rect x="250" y="404" width="240" height="46" rx="8" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.5"/>
+  <text class="h" x="370" y="425" text-anchor="middle">Launcher（.so）</text>
+  <text class="sub" x="370" y="441" text-anchor="middle">参数打包 / grid / stream</text>
+  <path d="M370 450 V468" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a13)"/>
+
+  <!-- 7 -->
+  <rect x="250" y="468" width="240" height="46" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text class="h" x="370" y="489" text-anchor="middle">AI Core</text>
+  <text class="sub" x="370" y="505" text-anchor="middle">AIC / AIV 执行</text>
+
+  <!-- 阶段标签 -->
+  <text class="stage" x="40" y="112">前端</text>
+  <text class="sub" x="40" y="128">AST → TTIR</text>
+
+  <text class="stage" x="40" y="240">stage ttir</text>
+  <text class="stage" x="40" y="304">stage ttadapter</text>
+  <text class="stage" x="40" y="368">stage npubin</text>
+
+  <text class="stage" x="40" y="432">运行时</text>
+  <text class="sub" x="40" y="448">加载 / 启动</text>
+
+  <!-- 产物 -->
+  <path d="M490 235 H540" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+  <text class="art" x="546" y="239">kernel.ttir.mlir</text>
+  <path d="M490 299 H540" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+  <text class="art" x="546" y="303">kernel.ttadapter.mlir</text>
+  <path d="M490 363 H540" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+  <text class="art" x="546" y="367">kernel.npubin</text>
+  <path d="M490 427 H540" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+  <text class="art" x="546" y="431">launcher_*.so</text>
+
+  <text class="n" x="30" y="575">编译期在 npubin 结束；launcher 之后是运行期。</text>
+</svg>

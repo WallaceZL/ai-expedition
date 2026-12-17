@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" role="img" aria-label="TTAdapter 之前的七层 Pass，主干是结构化、离散访存和 TritonToLinalg">
+  <defs>
+    <marker id="a14" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+    .t { font-size: 18px; font-weight: 600; fill: #0f172a; }
+    .s { font-size: 12.5px; fill: #64748b; }
+    .bar { font-size: 12.5px; fill: #334155; }
+    .num { font-size: 14px; font-weight: 600; fill: #0f172a; }
+    .n { font-size: 11.5px; fill: #94a3b8; }
+    .io { font-size: 11.5px; fill: #64748b; }
+  </style>
+  <rect width="760" height="460" fill="#ffffff"/>
+
+  <text class="t" x="30" y="36">TTAdapter 之前的七层 Pass</text>
+  <text class="s" x="30" y="58">主干 ③④⑥ 顺序不能换；⑤ 是旁路；⑦ 跟代际相关</text>
+
+  <text class="io" x="180" y="94">TTIR</text>
+  <path d="M160 100 V404" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#a14)"/>
+
+  <!-- 1 -->
+  <rect x="180" y="104" width="540" height="32" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text class="num" x="194" y="125">①</text>
+  <text class="bar" x="220" y="125">TTIR 优化：通用 pass + 图优化</text>
+
+  <!-- 2 -->
+  <rect x="180" y="148" width="540" height="32" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text class="num" x="194" y="169">②</text>
+  <text class="bar" x="220" y="169">控制流 / 指针：CFG 结构化</text>
+
+  <!-- 3 -->
+  <rect x="180" y="192" width="540" height="32" rx="5" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+  <text class="num" x="194" y="213">③</text>
+  <text class="bar" x="220" y="213">结构化：消 // %，重建 addptr</text>
+
+  <!-- 4 -->
+  <rect x="180" y="236" width="540" height="32" rx="5" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+  <text class="num" x="194" y="257">④</text>
+  <text class="bar" x="220" y="257">离散访存：mask 改写 / 标量展开</text>
+
+  <!-- 5 -->
+  <rect x="180" y="280" width="540" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text class="num" x="194" y="301">⑤</text>
+  <text class="bar" x="220" y="301">专用方言：annotation / hivm / hfusion</text>
+
+  <!-- 6 -->
+  <rect x="180" y="324" width="540" height="32" rx="5" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+  <text class="num" x="194" y="345">⑥</text>
+  <text class="bar" x="220" y="345">TritonToLinalg：统一降级</text>
+
+  <!-- 7 -->
+  <rect x="180" y="368" width="540" height="32" rx="5" fill="#fff7ed" stroke="#f97316" stroke-width="1.4"/>
+  <text class="num" x="194" y="389">⑦</text>
+  <text class="bar" x="220" y="389">流水 / 映射：DynamicCV（A5）</text>
+
+  <text class="io" x="180" y="420">ttadapter.mlir</text>
+
+  <text class="n" x="30" y="448">③④⑥ 是主干；出问题先按层二分，再 dump 对应的 IR。</text>
+</svg>

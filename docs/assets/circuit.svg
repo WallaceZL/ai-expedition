@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" fill="none" stroke="#000" stroke-width="1.2">
+  <!-- chip -->
+  <rect x="860" y="150" width="220" height="180" rx="4" stroke-width="1.6"/>
+  <rect x="900" y="190" width="140" height="100" rx="2"/>
+  <path d="M900 190 L1040 290 M1040 190 L900 290" stroke-width="1"/>
+  <!-- pins -->
+  <path d="M820 180 H860 M820 220 H860 M820 260 H860 M820 300 H860"/>
+  <path d="M1080 180 H1120 M1080 220 H1120 M1080 260 H1120 M1080 300 H1120"/>
+  <path d="M900 110 V150 M940 110 V150 M1000 110 V150 M1040 110 V150"/>
+  <path d="M900 330 V370 M940 330 V370 M1000 330 V370 M1040 330 V370"/>
+
+  <!-- traces -->
+  <path d="M0 100 H180 L240 160 H520 V220 H700 L760 280 H860"/>
+  <path d="M0 200 H140 V260 H360 L420 320 H640 V250 H760"/>
+  <path d="M0 300 H260 L320 360 H560 V300 H760"/>
+  <path d="M0 390 H120 V340 H300"/>
+  <path d="M720 120 H800 V180 H820"/>
+
+  <!-- nodes -->
+  <circle cx="240" cy="160" r="3.5" fill="#000"/>
+  <circle cx="520" cy="220" r="3.5" fill="#000"/>
+  <circle cx="700" cy="220" r="3.5" fill="#000"/>
+  <circle cx="420" cy="320" r="3.5" fill="#000"/>
+  <circle cx="640" cy="250" r="3.5" fill="#000"/>
+  <circle cx="320" cy="360" r="3.5" fill="#000"/>
+  <circle cx="560" cy="300" r="3.5" fill="#000"/>
+  <circle cx="760" cy="280" r="3.5" fill="#000"/>
+  <circle cx="300" cy="340" r="3.5" fill="#000"/>
+
+  <!-- packet markers -->
+  <rect x="380" y="92" width="8" height="8" fill="#000"/>
+  <rect x="600" y="312" width="8" height="8" fill="#000"/>
+  <rect x="180" y="252" width="8" height="8" fill="#000"/>
+
+  <!-- small calibration crosses -->
+  <path d="M60 430 h14 M67 423 v14" stroke-width="1"/>
+  <path d="M1140 70 h14 M1147 63 v14" stroke-width="1"/>
+  <path d="M1130 430 h14 M1137 423 v14" stroke-width="1"/>
+</svg>

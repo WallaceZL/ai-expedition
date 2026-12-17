@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="Ascend SIMD and SIMT paths">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#0b6e84"/></marker>
+<marker id="arw" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/></marker>
+</defs>
+<style>
+text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.t { font-size: 18px; font-weight: 600; fill: #081a24; }
+.s { font-size: 12.5px; fill: #4a5f6c; }
+.h { font-size: 14px; font-weight: 600; fill: #081a24; }
+.sm { font-size: 11.5px; fill: #4a5f6c; }
+.m { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 11px; fill: #081a24; }
+.n { font-size: 11px; fill: #7e97a4; }
+</style>
+<rect width="760" height="400" fill="#ffffff"/>
+<text class="t" x="30" y="36">Ascend 上的两条降级路径</text>
+<text class="s" x="30" y="58">Triton tile 根据访存形态落到 SIMD 路由或 SIMT 模板</text>
+<rect x="300" y="82" width="160" height="44" rx="2" fill="#e4ecf1" stroke="#c6d5de" stroke-width="1.2"/>
+<text class="h" x="380" y="101" text-anchor="middle">Triton tile</text>
+<text class="sm" x="380" y="118" text-anchor="middle">block / program</text>
+<path d="M380 126 V150 H190 V176" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M380 126 V150 H570 V176" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arw)"/>
+<text class="sm" x="196" y="144" fill="#0b6e84">structured</text>
+<text class="sm" x="500" y="144" fill="#b45309">unstructured</text>
+<rect x="40" y="176" width="300" height="64" rx="2" fill="#e4ecf1" stroke="#0b6e84" stroke-width="1.5"/>
+<text class="h" x="190" y="200" text-anchor="middle">SIMD 路由</text>
+<text class="sm" x="190" y="220" text-anchor="middle">连续 / 对齐 / 规则 mask → 向量指令 + DMA</text>
+<rect x="420" y="176" width="300" height="64" rx="2" fill="#f8efe0" stroke="#b45309" stroke-width="1.5"/>
+<text class="h" x="570" y="200" text-anchor="middle" fill="#b45309">SIMT 模板</text>
+<text class="sm" x="570" y="220" text-anchor="middle">gather / scatter / 间接索引 → 逐 lane</text>
+<rect x="40" y="286" width="120" height="40" rx="2" fill="#fff" stroke="#c6d5de"/>
+<text class="sm" x="100" y="311" text-anchor="middle">DMA / MTE</text>
+<rect x="172" y="286" width="120" height="40" rx="2" fill="#fff" stroke="#c6d5de"/>
+<text class="sm" x="232" y="311" text-anchor="middle">Vector 单元</text>
+<rect x="304" y="286" width="100" height="40" rx="2" fill="#fff" stroke="#c6d5de"/>
+<text class="sm" x="354" y="311" text-anchor="middle">UB</text>
+<path d="M190 240 V286" fill="none" stroke="#0b6e84" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="430" y="286" width="150" height="40" rx="2" fill="#fff" stroke="#c6d5de"/>
+<text class="sm" x="505" y="311" text-anchor="middle">逐 lane 地址计算</text>
+<rect x="592" y="286" width="138" height="40" rx="2" fill="#fff" stroke="#c6d5de"/>
+<text class="m" x="661" y="311" text-anchor="middle">indirect_load/store</text>
+<path d="M570 240 V286" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arw)"/>
+<text class="n" x="30" y="382">两条路不是新旧或强弱，而是适配不同访问形态。</text>
+</svg>

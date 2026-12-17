@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="MoE 的 dispatch 与 combine 数据流">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg{fill:#f8fafc}
+      .title{font:700 22px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#0f172a}
+      .h{font:700 16px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#0f172a}
+      .t{font:13px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#334155}
+      .s{font:12px 'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#64748b}
+      .card{fill:#ffffff;stroke:#cbd5e1;stroke-width:1.4}
+      .tok0{fill:#dbeafe;stroke:#2563eb;stroke-width:1}
+      .tok1{fill:#dcfce7;stroke:#16a34a;stroke-width:1}
+      .tok2{fill:#ffedd5;stroke:#ea580c;stroke-width:1}
+      .tok3{fill:#ede9fe;stroke:#7c3aed;stroke-width:1}
+      .exp{fill:#f1f5f9;stroke:#94a3b8;stroke-width:1}
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="540"/>
+  <text class="title" x="40" y="44">EP：dispatch 与 combine</text>
+  <text class="s" x="40" y="66">token 去找专家，算完再回原来的卡；两次都是 AllToAllV</text>
+
+  <!-- 左：token 所在卡 -->
+  <text class="h" x="40" y="106">token 所在卡</text>
+  <g>
+    <rect class="card" x="40" y="120" width="160" height="46" rx="8"/>
+    <rect class="card" x="40" y="180" width="160" height="46" rx="8"/>
+    <rect class="card" x="40" y="240" width="160" height="46" rx="8"/>
+    <rect class="card" x="40" y="300" width="160" height="46" rx="8"/>
+    <text class="t" x="56" y="148">卡 0：token 0-3</text>
+    <text class="t" x="56" y="208">卡 1：token 4-7</text>
+    <text class="t" x="56" y="268">卡 2：token 8-11</text>
+    <text class="t" x="56" y="328">卡 3：token 12-15</text>
+  </g>
+  <g>
+    <rect class="tok0" x="176" y="128" width="12" height="12" rx="2"/>
+    <rect class="tok1" x="192" y="128" width="12" height="12" rx="2"/>
+    <rect class="tok0" x="176" y="188" width="12" height="12" rx="2"/>
+    <rect class="tok2" x="192" y="188" width="12" height="12" rx="2"/>
+    <rect class="tok3" x="176" y="248" width="12" height="12" rx="2"/>
+    <rect class="tok1" x="192" y="248" width="12" height="12" rx="2"/>
+    <rect class="tok2" x="176" y="308" width="12" height="12" rx="2"/>
+    <rect class="tok3" x="192" y="308" width="12" height="12" rx="2"/>
+  </g>
+
+  <!-- 中：专家卡 -->
+  <text class="h" x="370" y="106">专家所在卡</text>
+  <g>
+    <rect class="card" x="370" y="120" width="220" height="46" rx="8"/>
+    <rect class="card" x="370" y="180" width="220" height="46" rx="8"/>
+    <rect class="card" x="370" y="240" width="220" height="46" rx="8"/>
+    <rect class="card" x="370" y="300" width="220" height="46" rx="8"/>
+    <text class="t" x="386" y="148">专家卡 0</text>
+    <text class="t" x="386" y="208">专家卡 1</text>
+    <text class="t" x="386" y="268">专家卡 2</text>
+    <text class="t" x="386" y="328">专家卡 3</text>
+  </g>
+  <g>
+    <rect class="exp" x="512" y="128" width="30" height="24" rx="4"/>
+    <rect class="exp" x="546" y="128" width="30" height="24" rx="4"/>
+    <rect class="exp" x="512" y="188" width="30" height="24" rx="4"/>
+    <rect class="exp" x="546" y="188" width="30" height="24" rx="4"/>
+    <rect class="exp" x="512" y="248" width="30" height="24" rx="4"/>
+    <rect class="exp" x="546" y="248" width="30" height="24" rx="4"/>
+    <rect class="exp" x="512" y="308" width="30" height="24" rx="4"/>
+    <rect class="exp" x="546" y="308" width="30" height="24" rx="4"/>
+    <text class="s" x="527" y="145" text-anchor="middle">E0</text>
+    <text class="s" x="561" y="145" text-anchor="middle">E1</text>
+    <text class="s" x="527" y="205" text-anchor="middle">E2</text>
+    <text class="s" x="561" y="205" text-anchor="middle">E3</text>
+    <text class="s" x="527" y="265" text-anchor="middle">E4</text>
+    <text class="s" x="561" y="265" text-anchor="middle">E5</text>
+    <text class="s" x="527" y="325" text-anchor="middle">E6</text>
+    <text class="s" x="561" y="325" text-anchor="middle">E7</text>
+  </g>
+
+  <!-- 右：结果回原卡 -->
+  <text class="h" x="700" y="106">结果回到原卡</text>
+  <g>
+    <rect class="card" x="700" y="120" width="200" height="46" rx="8"/>
+    <rect class="card" x="700" y="180" width="200" height="46" rx="8"/>
+    <rect class="card" x="700" y="240" width="200" height="46" rx="8"/>
+    <rect class="card" x="700" y="300" width="200" height="46" rx="8"/>
+    <text class="t" x="716" y="148">卡 0 的结果</text>
+    <text class="t" x="716" y="208">卡 1 的结果</text>
+    <text class="t" x="716" y="268">卡 2 的结果</text>
+    <text class="t" x="716" y="328">卡 3 的结果</text>
+  </g>
+
+  <!-- dispatch 箭头 -->
+  <g stroke="#2563eb" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M200 143 C 280 143, 300 143, 366 143"/>
+    <path d="M200 203 C 280 203, 300 203, 366 203"/>
+    <path d="M200 263 C 280 263, 300 263, 366 263"/>
+    <path d="M200 323 C 280 323, 300 323, 366 323"/>
+  </g>
+  <text class="s" x="220" y="382" style="fill:#2563eb">dispatch：AllToAllV（长度可变）</text>
+
+  <!-- combine 箭头 -->
+  <g stroke="#16a34a" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M590 143 C 640 143, 660 143, 696 143"/>
+    <path d="M590 203 C 640 203, 660 203, 696 203"/>
+    <path d="M590 263 C 640 263, 660 263, 696 263"/>
+    <path d="M590 323 C 640 323, 660 323, 696 323"/>
+  </g>
+  <text class="s" x="600" y="382" style="fill:#16a34a">combine：AllToAllV（长度可变）</text>
+
+  <text class="s" x="40" y="430">每张卡发给不同目标的数据长度不同，所以不能用等长的 AllToAll。</text>
+  <text class="s" x="40" y="452">热门专家收到的 token 多，整体会被最慢的专家拖住。</text>
+  <text class="s" x="40" y="474">缓解：capacity factor、按专家分段的计算通信重叠、低延迟协议。</text>
+</svg>

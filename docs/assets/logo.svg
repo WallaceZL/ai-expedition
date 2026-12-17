@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img">
+<title>Wallace — AI Expedition</title>
+<rect width="64" height="64" rx="8" fill="#061821"/>
+<g fill="#5bc4d9">
+<polygon points="12.09,16.60 22.09,48.60 25.91,47.40 15.91,15.40"/>
+<polygon points="25.79,48.89 33.79,32.89 30.21,31.11 22.21,47.11"/>
+<polygon points="30.21,32.89 38.21,48.89 41.79,47.11 33.79,31.11"/>
+<polygon points="41.91,48.60 51.91,16.60 48.09,15.40 38.09,47.40"/>
+</g>
+<rect x="9.5" y="11.5" width="9" height="9" fill="#5bc4d9"/>
+<rect x="19.5" y="43.5" width="9" height="9" fill="#5bc4d9"/>
+<rect x="27.5" y="27.5" width="9" height="9" fill="#5bc4d9"/>
+<rect x="35.5" y="43.5" width="9" height="9" fill="#5bc4d9"/>
+<rect x="44" y="10" width="12" height="12" fill="#e3a857"/>
+</svg>
